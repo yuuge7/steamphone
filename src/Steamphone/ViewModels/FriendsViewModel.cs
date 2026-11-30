@@ -7,7 +7,7 @@ using Steamphone.Services;
 namespace Steamphone.ViewModels;
 
 public partial class FriendsViewModel(SteamConnection steam, AppDatabase database, IMonitoringController monitoring,
-    MonitorState monitor, AppNavigator navigator, ICredentialStore credentials, SteamImageCache images) : BaseViewModel
+    MonitorState monitor, AppNavigator navigator, ICredentialStore credentials, SteamImageCache images, SteamGameCatalog catalog) : BaseViewModel
 {
     private int dirty;
     private bool active;
@@ -18,6 +18,10 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
     private bool warmingAvatars;
     private CancellationToken warmingToken;
     private readonly Dictionary<ulong, FriendRowViewModel> rows = [];
+    private readonly Dictionary<uint, string> gameTitles = [];
+    private readonly HashSet<uint> attemptedTitles = [];
+    private CancellationToken titlesToken;
+    private bool loadingTitles;
     private int firstVisible;
     private int lastVisible = 9;
     public event Action? UpdatesPending;
@@ -83,6 +87,7 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
         foreach (var row in rows.Values) row.Avatar = null;
         rows.Clear();
         profiles.Clear();
+        attemptedTitles.Clear();
         Friends.Clear();
         IsConnected = false;
         Interlocked.Exchange(ref dirty, 0);
@@ -125,10 +130,11 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
         IsConnected = steam.State.Phase == ConnectionPhase.Connected;
         if (monitor.Snapshot.Running) IsLocalOnly = monitor.Snapshot.Visibility == VisibilityMode.LocalOnly;
         ConnectionMessage = IsLocalOnly ? "Doar local · Steam deconectat" : IsConnected ? "Conectat la Steam · actualizări live" : steam.State.Message;
-        var roster = IsConnected ? steam.GetFriendsSnapshot() : Array.Empty<SteamFriend>();
+        var roster = IsConnected ? steam.GetFriendsSnapshot().Select(x => x.WithGameTitle(gameTitles)).ToArray()
+            : Array.Empty<SteamFriend>();
         PlayingCount = roster.Count(x => x.IsPlaying);
         OnlineCount = roster.Count(x => x.IsOnline);
-        FriendCount = roster.Count;
+        FriendCount = roster.Length;
         var loaded = steam.FriendsLoadedCount;
         LoadFraction = FriendCount == 0 ? 0 : Math.Clamp((double)loaded / FriendCount, 0, 1);
         LoadMessage = IsWaiting ? FriendCount == 0 ? "Se încarcă lista Steam…" : $"Se încarcă activitatea · {loaded}/{FriendCount}"
@@ -162,11 +168,11 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
         }
         Friends.Synchronize(visible);
         EmptyTitle = IsLocalOnly ? "Ești în modul Doar local" : !IsConnected ? "Aproape de prietenii tăi"
-            : !steam.FriendsReady ? LoadExpired ? "Steam răspunde mai greu" : "Se încarcă prietenii…" : roster.Count == 0 ? "Lista ta de prieteni este goală" : "Niciun prieten găsit";
+            : !steam.FriendsReady ? LoadExpired ? "Steam răspunde mai greu" : "Se încarcă prietenii…" : roster.Length == 0 ? "Lista ta de prieteni este goală" : "Niciun prieten găsit";
         EmptyMessage = IsLocalOnly ? "Alege alt mod de vizibilitate din Acasă pentru a vedea prietenii."
             : !IsConnected ? "Conectează Steam pentru statusuri, jocuri și profiluri live."
             : !steam.FriendsReady ? LoadExpired ? "Reîncearcă încărcarea sau verifică conexiunea la internet." : "Lista apare imediat ce Steam trimite primele date."
-            : roster.Count == 0 ? "Prietenii adăugați pe Steam vor apărea aici." : "Încearcă alt nume, joc sau filtru.";
+            : roster.Length == 0 ? "Prietenii adăugați pe Steam vor apărea aici." : "Încearcă alt nume, joc sau filtru.";
         OnPropertyChanged(nameof(ShowConnect));
         OnPropertyChanged(nameof(IsWaiting));
         OnPropertyChanged(nameof(CanRetryLoad));
@@ -175,6 +181,38 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
         // Fill the rest of the roster during the same bounded visit, after visible rows are queued.
         if (imageWindow is { IsCancellationRequested: false })
             _ = WarmAvatarsAsync(imageWindow.Token);
+        if (viewLifetime is not null) _ = LoadGameTitlesAsync(viewLifetime.Token);
+    }
+
+    // One attempt per game and visit. The catalog handles caching, timeouts and retry delays.
+    private async Task LoadGameTitlesAsync(CancellationToken token)
+    {
+        if (loadingTitles && titlesToken == token) return;
+        loadingTitles = true;
+        titlesToken = token;
+        try
+        {
+            while (active && !token.IsCancellationRequested)
+            {
+                var next = rows.Values.Select(x => x.Friend).Where(x => x.NeedsGameTitle && !gameTitles.ContainsKey(x.AppId) &&
+                    !attemptedTitles.Contains(x.AppId)).Select(x => x.AppId).Distinct().Take(4).ToArray();
+                if (next.Length == 0) break;
+                attemptedTitles.UnionWith(next);
+                await Task.WhenAll(next.Select(x => LoadGameTitleAsync(x, token)));
+                if (!token.IsCancellationRequested && next.Any(gameTitles.ContainsKey)) MarkDirty();
+            }
+        }
+        finally { if (titlesToken == token) loadingTitles = false; }
+    }
+
+    private async Task LoadGameTitleAsync(uint appId, CancellationToken token)
+    {
+        try
+        {
+            if (await catalog.GetNameAsync(appId, token) is { } title && !token.IsCancellationRequested)
+                gameTitles[appId] = title;
+        }
+        catch (Exception) { } // Optional detail: keep showing the AppID.
     }
 
     private async Task WarmAvatarsAsync(CancellationToken token)
@@ -225,6 +263,7 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
     {
         if (!active || !IsConnected) return;
         foreach (var row in rows.Values) row.AllowAvatarRetry();
+        attemptedTitles.Clear();
         StartLoadWindow();
         steam.RefreshFriendDetails();
         RenderRoster();

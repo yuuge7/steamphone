@@ -35,6 +35,20 @@ public sealed record SteamFriend(ulong SteamId, string Name, EPersonaState State
             : LastLogOffUtc
     };
 
+    /// <summary>
+    /// RequestFriendInfo replies omit persona state and game fields, even when Status is requested.
+    /// Only live pushes carry Status, so replies must not turn online friends offline or clear games.
+    /// </summary>
+    public SteamFriend MergePersona(EClientPersonaStateFlag fields, EPersonaState state, EPersonaStateFlag flags,
+        DateTime lastLogOffUtc, uint appId, string? gameName) => fields.HasFlag(EClientPersonaStateFlag.Status)
+        ? (this with { State = state }).MergeDetails(fields, flags, lastLogOffUtc).MergeGameDetails(fields, appId, gameName)
+        : MergeDetails(fields & ~EClientPersonaStateFlag.Presence, flags, lastLogOffUtc);
+
+    // Steam normally sends only the AppID. Names supplied by Steam (such as non-Steam games) take priority.
+    public bool NeedsGameTitle => IsPlaying && AppId > 0 && string.IsNullOrWhiteSpace(GameName);
+    public SteamFriend WithGameTitle(IReadOnlyDictionary<uint, string> titles) =>
+        NeedsGameTitle && titles.TryGetValue(AppId, out var title) ? this with { GameName = title } : this;
+
     public static string? NormalizeAvatarHash(byte[]? hash) => hash is { Length: 20 } && hash.Any(x => x != 0)
         ? Convert.ToHexStringLower(hash) : null;
 

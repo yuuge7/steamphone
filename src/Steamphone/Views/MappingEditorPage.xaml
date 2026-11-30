@@ -13,9 +13,10 @@
         <Grid ColumnDefinitions="*,Auto"><Label Text="Asociere activă" VerticalOptions="Center" FontSize="14" /><Switch Grid.Column="1" IsToggled="{Binding Enabled}" SemanticProperties.Description="Activează maparea" /></Grid>
       </VerticalStackLayout>
     </Border>
-    <Border Grid.Row="1" Style="{StaticResource Input}" Padding="0"><SearchBar Text="{Binding SearchText}" Placeholder="Caută o aplicație instalată" SemanticProperties.Description="Caută aplicații" /></Border>
-    <Grid Grid.Row="2" ColumnDefinitions="*,Auto"><Label Text="Include aplicații de sistem" Style="{StaticResource Caption}" VerticalOptions="Center" /><Switch Grid.Column="1" IsToggled="{Binding ShowSystemApps}" SemanticProperties.Description="Include aplicațiile de sistem" /></Grid>
-    <CollectionView Grid.Row="3" ItemsSource="{Binding Apps}" SelectionMode="Single" SelectedItem="{Binding SelectedApp, Mode=TwoWay}">
+    <Border Grid.Row="1" IsVisible="{Binding CanChooseApp}" Style="{StaticResource Input}" Padding="0"><SearchBar Text="{Binding SearchText}" Placeholder="Caută o aplicație instalată" SemanticProperties.Description="Caută aplicații" /></Border>
+    <Grid Grid.Row="2" IsVisible="{Binding CanChooseApp}" ColumnDefinitions="*,Auto"><Label Text="Include aplicații de sistem" Style="{StaticResource Caption}" VerticalOptions="Center" /><Switch Grid.Column="1" IsToggled="{Binding ShowSystemApps}" SemanticProperties.Description="Include aplicațiile de sistem" /></Grid>
+    <Label Grid.Row="3" IsVisible="{Binding CanChooseApp, Converter={StaticResource Not}}" Text="Aplicația nu este instalată. Poți schimba AppID-ul sau opri asocierea." Style="{StaticResource Subtitle}" Margin="0,12" />
+    <CollectionView Grid.Row="3" IsVisible="{Binding CanChooseApp}" ItemsSource="{Binding Apps}" SelectionMode="Single" SelectedItem="{Binding SelectedApp, Mode=TwoWay}">
       <CollectionView.EmptyView><Label Text="Nicio aplicație găsită. Schimbă căutarea sau include aplicațiile de sistem." Style="{StaticResource Subtitle}" Margin="0,24" /></CollectionView.EmptyView>
       <CollectionView.ItemTemplate>
         <DataTemplate x:DataType="services:InstalledApp">

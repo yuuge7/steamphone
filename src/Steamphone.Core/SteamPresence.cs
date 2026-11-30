@@ -45,6 +45,11 @@ public sealed class SteamPresenceWriter(Action<EPersonaState> setPersona, Action
 
     public void Reset() { personaSent = gameSent = false; appId = null; }
     public void ResetPlayingSession() => gameSent = false;
+    // Steam echoes every GamesPlayed packet. Resend only when ownership of the playing session changes.
+    public void PlayingSessionChanged(bool? wasBlocked, bool isBlocked)
+    {
+        if (wasBlocked != isBlocked) ResetPlayingSession();
+    }
 
     public void Apply(PresencePlan plan, bool playingBlocked)
     {

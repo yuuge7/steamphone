@@ -29,6 +29,7 @@ public partial class DashboardViewModel : BaseViewModel
     [ObservableProperty] private bool privacySaving;
     [ObservableProperty] private bool usageMissing;
     [ObservableProperty] private bool playingBlocked;
+    [ObservableProperty] private bool playingSessionPending;
     [ObservableProperty] private bool announceGameWhileInvisible;
     public bool IsPublic => SelectedVisibility == VisibilityMode.Public;
     public bool IsPrivate => !IsPublic;
@@ -48,8 +49,10 @@ public partial class DashboardViewModel : BaseViewModel
         {
             VisibilityMode.Invisible => !AnnounceGameWhileInvisible ? "Offline pentru prieteni · joc neanunțat"
                 : monitor.Snapshot.CurrentApp is null ? "Invizibil · fără joc activ"
+                : PlayingSessionPending ? "Invizibil · se verifică sesiunea de joc"
                 : PlayingBlocked ? "Invizibil · joc în așteptare" : "Invizibil · joc trimis către Steam",
             VisibilityMode.OnlineOnly => "Online · fără joc afișat de Steamphone",
+            _ when PlayingSessionPending => "Se verifică sesiunea de joc…",
             _ when PlayingBlocked => "Joc în așteptare · alt dispozitiv activ",
             _ => monitor.Snapshot.CurrentApp is { } game ? $"În joc · {game}" : $"Fără joc · {SelectedStatus}"
         };
@@ -79,6 +82,7 @@ public partial class DashboardViewModel : BaseViewModel
         NeedsLogin = value.Phase == ConnectionPhase.NeedsLogin;
         IsConnected = value.Phase == ConnectionPhase.Connected;
         PlayingBlocked = value.PlayingBlocked;
+        PlayingSessionPending = value.PlayingSessionPending;
         OnPropertyChanged(nameof(PresencePreview));
         OnPropertyChanged(nameof(ShowSignIn));
     }

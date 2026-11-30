@@ -17,12 +17,14 @@ public partial class MappingEditorViewModel(AppDatabase database, IDeviceService
     [ObservableProperty] private string steamGameName = "Introdu ID-ul pentru a vedea jocul Steam.";
     [ObservableProperty] private bool enabled = true;
     [ObservableProperty] private bool showSystemApps;
+    [ObservableProperty] private bool canChooseApp = true;
     [ObservableProperty] private string selectedLabel = "Selectează o aplicație din listă";
     public ObservableCollection<InstalledApp> Apps { get; } = [];
     public void Deactivate() { nameLookup?.Cancel(); nameLookup?.Dispose(); nameLookup = null; }
 
     partial void OnSteamAppIdChanged(string value)
     {
+        Error = "";
         Deactivate();
         if (!uint.TryParse(value.Trim(), out var id) || id == 0)
         {
@@ -53,14 +55,22 @@ public partial class MappingEditorViewModel(AppDatabase database, IDeviceService
         allApps = await device.GetInstalledAppsAsync(CancellationToken.None);
         var selected = allApps.FirstOrDefault(x => x.PackageName == mapping?.PackageName);
         if (mapping is not null && selected is null)
-            throw new InvalidOperationException("Aplicația a fost dezinstalată. Reinstaleaz-o pentru a edita această mapare.");
+        {
+            CanChooseApp = false;
+            SelectedLabel = $"{mapping.DisplayName} · neinstalată";
+            return;
+        }
         ShowSystemApps = selected?.IsSystem == true;
         Filter();
         SelectedApp = selected;
     });
     partial void OnSearchTextChanged(string value) => Filter();
     partial void OnShowSystemAppsChanged(bool value) => Filter();
-    partial void OnSelectedAppChanged(InstalledApp? value) => SelectedLabel = value?.DisplayName ?? "Selectează o aplicație din listă";
+    partial void OnSelectedAppChanged(InstalledApp? value)
+    {
+        Error = "";
+        SelectedLabel = value?.DisplayName ?? original?.DisplayName ?? "Selectează o aplicație din listă";
+    }
     private void Filter()
     {
         var query = SearchText.Trim();
@@ -71,20 +81,8 @@ public partial class MappingEditorViewModel(AppDatabase database, IDeviceService
     }
     [RelayCommand] private Task SaveAsync() => PerformAsync(async () =>
     {
-        if (SelectedApp is null) throw new ArgumentException("Selectează aplicația din listă.");
-        if (!uint.TryParse(SteamAppId.Trim(), out var appId) || appId == 0)
-            throw new ArgumentException("Introdu un Steam AppID valid, mai mare decât zero.");
-        var mappings = await database.GetMappingsAsync();
-        if (SelectedApp.PackageName != original?.PackageName && mappings.Any(x => x.PackageName == SelectedApp.PackageName))
-            throw new ArgumentException("Aplicația are deja o mapare. Editeaz-o din lista Mapări.");
-        // Preserve the package identity when editing; changing only the AppID starts a new statistics group.
-        if (original is not null && SelectedApp.PackageName != original.PackageName)
-            throw new ArgumentException("La editare păstrează aplicația selectată. Adaugă o mapare nouă pentru altă aplicație.");
-        await database.SaveMappingAsync(new AppMapping
-        {
-            PackageName = SelectedApp.PackageName, DisplayName = SelectedApp.DisplayName,
-            SteamAppId = appId, Enabled = Enabled
-        });
+        await database.SaveMappingAsync(MappingDraft.Create(original, SelectedApp?.PackageName, SelectedApp?.DisplayName,
+            SteamAppId, Enabled, await database.GetMappingsAsync()));
         await navigator.CloseEditorAsync();
     });
 }
