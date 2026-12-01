@@ -10,6 +10,7 @@ public sealed class PlaytimeTracker(AppDatabase database, TimeProvider? clock = 
     private long observedAt;
     private long checkpointAt;
     public string? CurrentName => session?.DisplayName;
+    public string? ActiveSessionId => session?.SessionId;
 
     public async Task ObserveAsync(AppMapping? mapping)
     {
@@ -53,6 +54,18 @@ public sealed class PlaytimeTracker(AppDatabase database, TimeProvider? clock = 
     }
 
     public Task StopAsync() => ObserveAsync(null);
+
+    /// <summary>Deletes a finished session. The active one would be written again at its next checkpoint.</summary>
+    public async Task DeleteSessionAsync(string sessionId)
+    {
+        await gate.WaitAsync();
+        try
+        {
+            if (session?.SessionId == sessionId) throw new AppException(AppError.ActiveSession);
+            await database.DeleteSessionAsync(sessionId);
+        }
+        finally { gate.Release(); }
+    }
 
     public async Task FlushAsync()
     {

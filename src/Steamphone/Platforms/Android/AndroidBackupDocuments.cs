@@ -1,6 +1,7 @@
 using Android.App;
 using Android.Content;
 using Android.Provider;
+using Steamphone.Core;
 using Steamphone.Services;
 using Uri = Android.Net.Uri;
 
@@ -9,7 +10,7 @@ namespace Steamphone.Platforms.Android;
 public sealed class AndroidBackupDocuments : IBackupDocuments
 {
     private static MainActivity Activity => Platform.CurrentActivity as MainActivity
-        ?? throw new InvalidOperationException("Deschide aplicația pentru a selecta un fișier.");
+        ?? throw new AppException(AppError.FileNeedsOpenApp);
 
     public async Task<string?> SaveAsync(string suggestedName, byte[] contents)
     {
@@ -25,7 +26,7 @@ public sealed class AndroidBackupDocuments : IBackupDocuments
         try
         {
             await using var stream = resolver.OpenOutputStream(uri, "w")
-                ?? throw new IOException("Locația aleasă nu permite salvarea fișierului.");
+                ?? throw new AppException(AppError.FileNotWritable);
             await stream.WriteAsync(contents);
             await stream.FlushAsync();
         }
@@ -48,7 +49,7 @@ public sealed class AndroidBackupDocuments : IBackupDocuments
         var uri = await Activity.ChooseBackupDocumentAsync(intent);
         if (uri is null) return null;
         var stream = Activity.ContentResolver!.OpenInputStream(uri)
-            ?? throw new IOException("Fișierul selectat nu poate fi citit.");
+            ?? throw new AppException(AppError.FileNotReadable);
         return new BackupDocument(GetName(uri) ?? "backup.json", stream);
     }
 

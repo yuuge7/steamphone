@@ -21,7 +21,7 @@ public partial class App : Application
             if (page?.BindingContext is BaseViewModel viewModel)
             {
                 try { await viewModel.RefreshAsync(); }
-                catch (Exception ex) { viewModel.Error = ex.Message; }
+                catch (Exception ex) { viewModel.ShowError(ex); }
             }
         };
         return window;

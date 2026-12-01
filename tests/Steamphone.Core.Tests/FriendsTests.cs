@@ -1,3 +1,4 @@
+using Steamphone.Core.Localization;
 using System.Net;
 using System.Net.Http.Headers;
 using SteamKit2;
@@ -17,10 +18,10 @@ public sealed class FriendsTests
                 EPersonaStateFlag.ClientTypeMobile | EPersonaStateFlag.InJoinableGame, seen);
         var partial = friend.MergeDetails(EClientPersonaStateFlag.PlayerName, 0, DateTime.UnixEpoch);
         Assert.Equal(seen, partial.LastLogOffUtc);
-        Assert.Equal("Pe mobil", partial.Device);
+        Assert.Equal(FriendDevice.Mobile, partial.Device);
         Assert.True(partial.IsJoinable);
         Assert.Null(partial.MergeDetails(EClientPersonaStateFlag.LastSeen, 0, DateTime.UnixEpoch).LastLogOffUtc);
-        Assert.Equal("", partial.MergeDetails(EClientPersonaStateFlag.Presence, 0, seen).Device);
+        Assert.Equal(FriendDevice.Unknown, partial.MergeDetails(EClientPersonaStateFlag.Presence, 0, seen).Device);
     }
 
     [Theory]
@@ -30,9 +31,9 @@ public sealed class FriendsTests
     {
         var friend = new SteamFriend(1, "Player", state, 570, "Dota 2")
         { RichActivity = "Ranked match", StateFlags = EPersonaStateFlag.ClientTypeMobile | EPersonaStateFlag.InJoinableGame };
-        Assert.Equal("Offline", friend.Activity);
-        Assert.Equal("", friend.Device);
-        Assert.Equal("", friend.SecondaryActivity);
+        Assert.Equal("Offline", AppText.Romanian.Activity(friend));
+        Assert.Equal(FriendDevice.Unknown, friend.Device);
+        Assert.Equal("", AppText.Romanian.SecondaryActivity(friend, DateTime.UtcNow));
         Assert.False(friend.IsJoinable);
     }
 
@@ -40,12 +41,12 @@ public sealed class FriendsTests
     public void LastSeenHandlesUnknownFutureAndElapsedTimeWithoutInventingActivity()
     {
         var now = new DateTime(2026, 11, 16, 12, 0, 0, DateTimeKind.Utc);
-        Assert.Equal("", SteamFriend.FormatLastSeen(null, now));
-        Assert.Equal("", SteamFriend.FormatLastSeen(DateTime.UnixEpoch, now));
-        Assert.Equal("", SteamFriend.FormatLastSeen(now.AddMinutes(2), now));
-        Assert.Contains("5 min", SteamFriend.FormatLastSeen(now.AddMinutes(-5), now));
-        Assert.Contains("3 h", SteamFriend.FormatLastSeen(now.AddHours(-3), now));
-        Assert.Contains("2 zile", SteamFriend.FormatLastSeen(now.AddDays(-2), now));
+        Assert.Equal("", AppText.Romanian.LastSeen(null, now));
+        Assert.Equal("", AppText.Romanian.LastSeen(DateTime.UnixEpoch, now));
+        Assert.Equal("", AppText.Romanian.LastSeen(now.AddMinutes(2), now));
+        Assert.Contains("5 minute", AppText.Romanian.LastSeen(now.AddMinutes(-5), now));
+        Assert.Contains("3 ore", AppText.Romanian.LastSeen(now.AddHours(-3), now));
+        Assert.Contains("2 zile", AppText.Romanian.LastSeen(now.AddDays(-2), now));
     }
 
     [Fact]
@@ -56,7 +57,7 @@ public sealed class FriendsTests
         Assert.Equal("Ranked match", friend.MergeGameDetails(EClientPersonaStateFlag.GameExtraInfo, 570, "Dota 2").RichActivity);
         var changed = friend.MergeGameDetails(EClientPersonaStateFlag.GameExtraInfo, 730, "Counter-Strike 2");
         Assert.Equal(730u, changed.AppId);
-        Assert.Equal("Counter-Strike 2", changed.Activity);
+        Assert.Equal("Counter-Strike 2", AppText.Romanian.Activity(changed));
         Assert.Equal("", changed.RichActivity);
         Assert.False(friend.MergeGameDetails(EClientPersonaStateFlag.GameDataBlob, 0, null).IsPlaying);
     }

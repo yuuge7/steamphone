@@ -12,6 +12,8 @@ public sealed class AppMapping
     public string DisplayName { get; set; } = "";
     public long SteamAppId { get; set; }
     public bool Enabled { get; set; } = true;
+    /// <summary>Never send this game to Steam. This can only add privacy to the global visibility mode.</summary>
+    public bool HideOnSteam { get; set; }
 }
 
 [Table("PlaytimeStats")]
@@ -37,25 +39,20 @@ public sealed class AppSettings
     public VisibilityMode Visibility { get; set; } = VisibilityMode.Public;
     public bool KeepConnectionWhenLocked { get; set; }
     public bool AnnounceGameWhileInvisible { get; set; }
+    public int ExitDelaySeconds { get; set; }
+    public bool RemindAfterReboot { get; set; }
+    public bool ShowAlertNamesOnLockScreen { get; set; }
 }
 
-public sealed record GameTotal(string PackageName, string DisplayName, long SteamAppId, long DurationTicks)
+/// <summary>Remembers deleted sessions so importing an older backup does not restore them.</summary>
+[Table("DeletedSessions")]
+public sealed class DeletedSession
 {
-    public string DurationLabel => FormatDuration(TimeSpan.FromTicks(DurationTicks));
-    public static string FormatDuration(TimeSpan duration)
-    {
-        if (duration.TotalMinutes < 1)
-        {
-            var seconds = Math.Max(0, (int)duration.TotalSeconds);
-            return $"{seconds} {(seconds == 1 ? "secundă" : "secunde")}";
-        }
-        var hours = (long)duration.TotalHours;
-        var minutes = duration.Minutes;
-        var hourLabel = $"{hours} {(hours == 1 ? "oră" : "ore")}";
-        var minuteLabel = $"{minutes} {(minutes == 1 ? "minut" : "minute")}";
-        return hours == 0 ? minuteLabel : minutes == 0 ? hourLabel : $"{hourLabel} și {minuteLabel}";
-    }
+    [PrimaryKey] public string SessionId { get; set; } = "";
+    public long DeletedUtcTicks { get; set; }
 }
+
+public sealed record GameTotal(string PackageName, string DisplayName, long SteamAppId, long DurationTicks);
 
 public sealed record SavedAccount(string Username, string RefreshToken, string? GuardData);
 

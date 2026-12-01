@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Add_App" xml:space="preserve"><value>Asociază o aplicație  +</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Renunță</value></data>
+  <data name="Close" xml:space="preserve"><value>Închide</value></data>
+  <data name="Delete" xml:space="preserve"><value>Șterge</value></data>
+  <data name="Retry" xml:space="preserve"><value>Încearcă din nou</value></data>
+  <data name="Tab_Home" xml:space="preserve"><value>Acasă</value></data>
+  <data name="Tab_Friends" xml:space="preserve"><value>Prieteni</value></data>
+  <data name="Tab_Mappings" xml:space="preserve"><value>Mapări</value></data>
+  <data name="Tab_Stats" xml:space="preserve"><value>Statistici</value></data>
+  <data name="Tab_Settings" xml:space="preserve"><value>Setări</value></data>
+  <data name="Seconds_one" xml:space="preserve"><value>{0} secundă</value></data>
+  <data name="Seconds_few" xml:space="preserve"><value>{0} secunde</value></data>
+  <data name="Seconds_other" xml:space="preserve"><value>{0} de secunde</value></data>
+  <data name="Minutes_one" xml:space="preserve"><value>{0} minut</value></data>
+  <data name="Minutes_few" xml:space="preserve"><value>{0} minute</value></data>
+  <data name="Minutes_other" xml:space="preserve"><value>{0} de minute</value></data>
+  <data name="Hours_one" xml:space="preserve"><value>{0} oră</value></data>
+  <data name="Hours_few" xml:space="preserve"><value>{0} ore</value></data>
+  <data name="Hours_other" xml:space="preserve"><value>{0} de ore</value></data>
+  <data name="Days_one" xml:space="preserve"><value>{0} zi</value></data>
+  <data name="Days_few" xml:space="preserve"><value>{0} zile</value></data>
+  <data name="Days_other" xml:space="preserve"><value>{0} de zile</value></data>
+  <data name="Friends_one" xml:space="preserve"><value>{0} prieten</value></data>
+  <data name="Friends_few" xml:space="preserve"><value>{0} prieteni</value></data>
+  <data name="Friends_other" xml:space="preserve"><value>{0} de prieteni</value></data>
+  <data name="Mappings_one" xml:space="preserve"><value>{0} mapare</value></data>
+  <data name="Mappings_few" xml:space="preserve"><value>{0} mapări</value></data>
+  <data name="Mappings_other" xml:space="preserve"><value>{0} de mapări</value></data>
+  <data name="Sessions_one" xml:space="preserve"><value>{0} sesiune</value></data>
+  <data name="Sessions_few" xml:space="preserve"><value>{0} sesiuni</value></data>
+  <data name="Sessions_other" xml:space="preserve"><value>{0} de sesiuni</value></data>
+  <data name="Duration_HoursMinutes" xml:space="preserve"><value>{0} și {1}</value></data>
+  <data name="LastSeen" xml:space="preserve"><value>Ultima conectare: acum {0}</value></data>
+  <data name="LastSeen_Now" xml:space="preserve"><value>Ultima conectare: acum câteva clipe</value></data>
+  <data name="Status_Online" xml:space="preserve"><value>Online</value></data>
+  <data name="Status_Away" xml:space="preserve"><value>Plecat</value></data>
+  <data name="Status_Busy" xml:space="preserve"><value>Ocupat</value></data>
+  <data name="Status_Snooze" xml:space="preserve"><value>Inactiv</value></data>
+  <data name="Status_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Device_Mobile" xml:space="preserve"><value>Pe mobil</value></data>
+  <data name="Device_Web" xml:space="preserve"><value>În browser</value></data>
+  <data name="Device_Vr" xml:space="preserve"><value>În VR</value></data>
+  <data name="Device_BigPicture" xml:space="preserve"><value>Big Picture</value></data>
+  <data name="Friend_PlayingAppId" xml:space="preserve"><value>În joc · AppID {0}</value></data>
+  <data name="Friend_Joinable" xml:space="preserve"><value>Joc accesibil prietenilor</value></data>
+  <data name="Visibility_Public" xml:space="preserve"><value>Joc vizibil</value></data>
+  <data name="Visibility_Invisible" xml:space="preserve"><value>Invizibil</value></data>
+  <data name="Visibility_OnlineOnly" xml:space="preserve"><value>Doar online</value></data>
+  <data name="Visibility_LocalOnly" xml:space="preserve"><value>Doar local</value></data>
+  <data name="Mode_Public" xml:space="preserve"><value>JOC VIZIBIL</value></data>
+  <data name="Mode_Invisible" xml:space="preserve"><value>INVIZIBIL</value></data>
+  <data name="Mode_OnlineOnly" xml:space="preserve"><value>ONLINE · JOC ASCUNS</value></data>
+  <data name="Mode_LocalOnly" xml:space="preserve"><value>DOAR PE TELEFON</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>Ca pe telefon</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Întunecată</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Luminoasă</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Ca pe telefon</value></data>
+  <data name="Game_Loading" xml:space="preserve"><value>Se încarcă numele jocului…</value></data>
+  <data name="Game_Unavailable" xml:space="preserve"><value>Numele jocului nu este disponibil</value></data>
+  <data name="Steam_Disconnected" xml:space="preserve"><value>Deconectat</value></data>
+  <data name="Steam_Connecting" xml:space="preserve"><value>Conectare la rețeaua Steam…</value></data>
+  <data name="Steam_SigningIn" xml:space="preserve"><value>Autentificare Steam…</value></data>
+  <data name="Steam_CheckingSession" xml:space="preserve"><value>Conectat. Se verifică sesiunea de joc…</value></data>
+  <data name="Steam_PlayingElsewhere" xml:space="preserve"><value>Un alt dispozitiv rulează un joc. Prezența este în așteptare.</value></data>
+  <data name="Steam_Connected" xml:space="preserve"><value>Conectat la Steam</value></data>
+  <data name="Steam_ConnectionLost" xml:space="preserve"><value>Conexiune pierdută. Se va reîncerca.</value></data>
+  <data name="Steam_RetryRequested" xml:space="preserve"><value>Reconectare solicitată</value></data>
+  <data name="Steam_RetryIn" xml:space="preserve"><value>Conectarea nu a reușit. Următoarea încercare: peste {0}.</value></data>
+  <data name="Steam_SignInFailed" xml:space="preserve"><value>Autentificarea nu a reușit.</value></data>
+  <data name="Steam_SignInNeeded" xml:space="preserve"><value>Conectează-te la contul Steam.</value></data>
+  <data name="Steam_SessionExpired" xml:space="preserve"><value>Sesiunea a expirat. Autentifică-te din nou.</value></data>
+  <data name="Steam_SessionElsewhere" xml:space="preserve"><value>Steam folosește deja o altă sesiune. Repornește conectarea când este disponibilă.</value></data>
+  <data name="Steam_ClosedBySteam" xml:space="preserve"><value>Steam a închis sesiunea: {0}.</value></data>
+  <data name="Steam_ProtocolError" xml:space="preserve"><value>Eroare Steam: {0}</value></data>
+  <data name="Monitor_Stopped" xml:space="preserve"><value>Monitorizarea este oprită</value></data>
+  <data name="Monitor_Fault" xml:space="preserve"><value>Monitorizarea s-a oprit: {0}</value></data>
+  <data name="Monitor_Starting" xml:space="preserve"><value>Monitorizarea pornește…</value></data>
+  <data name="Monitor_NeedsUsageAccess" xml:space="preserve"><value>Acordă accesul la utilizare din Setări.</value></data>
+  <data name="Monitor_Locked" xml:space="preserve"><value>Ecran blocat · cronometru în pauză</value></data>
+  <data name="Monitor_Waiting" xml:space="preserve"><value>În așteptarea unui joc mapat</value></data>
+  <data name="Monitor_Playing" xml:space="preserve"><value>Se urmărește {0}</value></data>
+  <data name="Monitor_Leaving" xml:space="preserve"><value>{0} s-a închis, dar încă apare pe Steam pentru scurt timp</value></data>
+  <data name="Notify_Public" xml:space="preserve"><value>Joc vizibil pe Steam</value></data>
+  <data name="Notify_GameHidden" xml:space="preserve"><value>Joc ascuns pe Steam</value></data>
+  <data name="Notify_Invisible" xml:space="preserve"><value>Invizibil · joc neanunțat</value></data>
+  <data name="Notify_InvisibleAnnounced" xml:space="preserve"><value>Invizibil · joc trimis către Steam</value></data>
+  <data name="Notify_OnlineOnly" xml:space="preserve"><value>Online · joc ascuns</value></data>
+  <data name="Notify_LocalOnly" xml:space="preserve"><value>Doar local · fără Steam</value></data>
+  <data name="Notify_Stop" xml:space="preserve"><value>Oprește</value></data>
+  <data name="Channel_Monitoring" xml:space="preserve"><value>Prezență Steam</value></data>
+  <data name="Channel_MonitoringDetail" xml:space="preserve"><value>Conexiune Steam și monitorizare aplicații</value></data>
+  <data name="Channel_Reminder" xml:space="preserve"><value>Memento după repornire</value></data>
+  <data name="Channel_ReminderDetail" xml:space="preserve"><value>Propune reluarea monitorizării după repornirea telefonului</value></data>
+  <data name="Channel_Friends" xml:space="preserve"><value>Alerte despre prieteni</value></data>
+  <data name="Channel_FriendsDetail" xml:space="preserve"><value>Când prietenii aleși încep un joc</value></data>
+  <data name="Reminder_Title" xml:space="preserve"><value>Reiei monitorizarea?</value></data>
+  <data name="Reminder_Text" xml:space="preserve"><value>Monitorizarea era pornită înainte de repornirea telefonului.</value></data>
+  <data name="Reminder_Resume" xml:space="preserve"><value>Reia</value></data>
+  <data name="Tile_Off" xml:space="preserve"><value>Monitorizare oprită</value></data>
+  <data name="Alert_Hidden" xml:space="preserve"><value>Un prieten a început un joc</value></data>
+  <data name="Alert_Playing" xml:space="preserve"><value>A început un joc</value></data>
+  <data name="Alert_PlayingGame" xml:space="preserve"><value>A început {0}</value></data>
+  <data name="Alert_On" xml:space="preserve"><value>Alertă activă</value></data>
+  <data name="Alert_Title" xml:space="preserve"><value>Anunță-mă când începe un joc</value></data>
+  <data name="Alert_Text" xml:space="preserve"><value>Funcționează cât timp monitorizarea este conectată la Steam. Pentru alerte cu telefonul blocat, pornește „Conexiune cu ecranul blocat” din Setări. Consumă mai multă baterie.</value></data>
+  <data name="Alert_NotificationsOff" xml:space="preserve"><value>Alerta este salvată, dar notificările sunt oprite. Permite-le din Setări.</value></data>
+  <data name="Preview_Applying" xml:space="preserve"><value>Se aplică modul…</value></data>
+  <data name="Preview_Stopped" xml:space="preserve"><value>Monitorizare oprită</value></data>
+  <data name="Preview_Disconnecting" xml:space="preserve"><value>Se închide conexiunea Steam…</value></data>
+  <data name="Preview_LocalOnly" xml:space="preserve"><value>Offline · conexiune Steam oprită</value></data>
+  <data name="Preview_WaitingForSteam" xml:space="preserve"><value>În așteptarea conexiunii Steam</value></data>
+  <data name="Preview_OnlineOnly" xml:space="preserve"><value>Online · fără joc afișat de Steamphone</value></data>
+  <data name="Preview_Invisible" xml:space="preserve"><value>Offline pentru prieteni · joc neanunțat</value></data>
+  <data name="Preview_InvisibleNoGame" xml:space="preserve"><value>Invizibil · fără joc activ</value></data>
+  <data name="Preview_InvisibleChecking" xml:space="preserve"><value>Invizibil · se verifică sesiunea de joc</value></data>
+  <data name="Preview_InvisibleWaiting" xml:space="preserve"><value>Invizibil · joc în așteptare</value></data>
+  <data name="Preview_InvisibleSent" xml:space="preserve"><value>Invizibil · joc trimis către Steam</value></data>
+  <data name="Preview_GameHidden" xml:space="preserve"><value>{0} · joc ascuns</value></data>
+  <data name="Preview_Checking" xml:space="preserve"><value>Se verifică sesiunea de joc…</value></data>
+  <data name="Preview_Blocked" xml:space="preserve"><value>Joc în așteptare · alt dispozitiv activ</value></data>
+  <data name="Preview_NoGame" xml:space="preserve"><value>Fără joc · {0}</value></data>
+  <data name="Preview_Playing" xml:space="preserve"><value>În joc · {0}</value></data>
+  <data name="Privacy_Public" xml:space="preserve"><value>Jocul mapat este anunțat pe Steam. Când îl închizi, revii la statusul de mai jos. Poți ascunde un singur joc din maparea lui.</value></data>
+  <data name="Privacy_Invisible" xml:space="preserve"><value>Rămâi conectat și vezi prietenii. Jocul nu este trimis; timpul se salvează local. Poți activa separat anunțarea jocului în mod invizibil din Setări.</value></data>
+  <data name="Privacy_InvisibleAnnounced" xml:space="preserve"><value>Status Invizibil, cu anunțarea jocului activată din Setări. Jocul ajunge la Steam; Valve decide dacă înregistrează ore. Confidențialitatea profilului se configurează separat în Steam.</value></data>
+  <data name="Privacy_OnlineOnly" xml:space="preserve"><value>Steamphone afișează Online fără să trimită jocul. Timpul se salvează doar local.</value></data>
+  <data name="Privacy_LocalOnly" xml:space="preserve"><value>Monitorizare și istoric fără conexiune la Steam. Prietenii live nu sunt disponibili în acest mod.</value></data>
+  <data name="Home_Account" xml:space="preserve"><value>Cont Steam</value></data>
+  <data name="Home_Connected" xml:space="preserve"><value>CONECTAT</value></data>
+  <data name="Home_Disconnected" xml:space="preserve"><value>DECONECTAT</value></data>
+  <data name="Home_OpenSettings" xml:space="preserve"><value>Deschide setările</value></data>
+  <data name="Home_OpenSettings2" xml:space="preserve"><value>Deschide Setări</value></data>
+  <data name="Home_Title" xml:space="preserve"><value>Activitatea ta</value></data>
+  <data name="Home_Subtitle" xml:space="preserve"><value>Jocul și prezența ta pe Steam.</value></data>
+  <data name="Home_Now" xml:space="preserve"><value>ACUM PE TELEFON</value></data>
+  <data name="Home_NoGame" xml:space="preserve"><value>Niciun joc în prim-plan</value></data>
+  <data name="Home_AndroidApp" xml:space="preserve"><value>Aplicație Android: {0}</value></data>
+  <data name="Home_Start" xml:space="preserve"><value>Pornește monitorizarea</value></data>
+  <data name="Home_Stop" xml:space="preserve"><value>Oprește monitorizarea</value></data>
+  <data name="Home_SignIn" xml:space="preserve"><value>Conectează contul Steam</value></data>
+  <data name="Home_UsageTitle" xml:space="preserve"><value>Permite detectarea jocurilor</value></data>
+  <data name="Home_UsageText" xml:space="preserve"><value>Activează accesul la utilizare pentru a recunoaște aplicația deschisă.</value></data>
+  <data name="Home_Visibility" xml:space="preserve"><value>Vizibilitate</value></data>
+  <data name="Home_AutoSave" xml:space="preserve"><value>Salvare automată</value></data>
+  <data name="Home_PublicText" xml:space="preserve"><value>Prietenii văd ce joci.</value></data>
+  <data name="Home_InvisibleText" xml:space="preserve"><value>Vezi prietenii. Apari offline.</value></data>
+  <data name="Home_OnlineOnlyText" xml:space="preserve"><value>Ești online, cu jocul ascuns.</value></data>
+  <data name="Home_LocalOnlyText" xml:space="preserve"><value>Istoric pe telefon. Steam deconectat.</value></data>
+  <data name="Home_AfterGame" xml:space="preserve"><value>După închiderea jocului</value></data>
+  <data name="Home_SteamStatus" xml:space="preserve"><value>Status Steam</value></data>
+  <data name="Home_SteamStatusDescription" xml:space="preserve"><value>Status Steam după închiderea jocului</value></data>
+  <data name="Home_ModeNote" xml:space="preserve"><value>Modul se aplică prezenței Steamphone. Activitatea de pe PC are propriile setări Steam.</value></data>
+  <data name="Home_ModeNotSaved" xml:space="preserve"><value>Modul nu a fost salvat: {0}</value></data>
+  <data name="Home_OnPhone" xml:space="preserve"><value>Pe acest telefon</value></data>
+  <data name="Home_Mappings_one" xml:space="preserve"><value>aplicație asociată</value></data>
+  <data name="Home_Mappings_few" xml:space="preserve"><value>aplicații asociate</value></data>
+  <data name="Home_Mappings_other" xml:space="preserve"><value>de aplicații asociate</value></data>
+  <data name="Home_TimeRecorded" xml:space="preserve"><value>timp înregistrat</value></data>
+  <data name="Home_SeeFriends" xml:space="preserve"><value>Vezi ce joacă prietenii  →</value></data>
+  <data name="Login_PageTitle" xml:space="preserve"><value>Conectare</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>Conectează-te la Steam</value></data>
+  <data name="Login_Subtitle" xml:space="preserve"><value>Prietenii și activitatea ta de joc, direct de pe telefon.</value></data>
+  <data name="Login_Account" xml:space="preserve"><value>Contul tău Steam</value></data>
+  <data name="Login_Username" xml:space="preserve"><value>Nume de cont Steam</value></data>
+  <data name="Login_UsernameHint" xml:space="preserve"><value>Numele contului</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Parolă</value></data>
+  <data name="Login_PasswordHint" xml:space="preserve"><value>Parola Steam</value></data>
+  <data name="Login_UseCode" xml:space="preserve"><value>Folosește codul Steam Guard</value></data>
+  <data name="Login_UseCodeDescription" xml:space="preserve"><value>Folosește codul Steam Guard în loc de aprobare pe telefon</value></data>
+  <data name="Login_SignIn" xml:space="preserve"><value>Conectează-te</value></data>
+  <data name="Login_Resume" xml:space="preserve"><value>Continuă sesiunea salvată</value></data>
+  <data name="Login_Cancel" xml:space="preserve"><value>Anulează conectarea</value></data>
+  <data name="Login_Code" xml:space="preserve"><value>Cod Steam Guard</value></data>
+  <data name="Login_CheckCode" xml:space="preserve"><value>Verifică codul</value></data>
+  <data name="Login_SetUpFirst" xml:space="preserve"><value>Configurează aplicațiile mai întâi</value></data>
+  <data name="Login_Private" xml:space="preserve"><value>Conectare directă. Contul rămâne pe telefon.</value></data>
+  <data name="Login_PasswordNote" xml:space="preserve"><value>Parola nu se salvează. Sesiunea este protejată pe dispozitiv cu Android Keystore.</value></data>
+  <data name="Login_Independent" xml:space="preserve"><value>Proiect independent. Fără afiliere cu Valve.</value></data>
+  <data name="Login_Unknown" xml:space="preserve"><value>Steam nu a putut finaliza conectarea. Încearcă mai târziu.</value></data>
+  <data name="Login_WrongPassword" xml:space="preserve"><value>Numele contului sau parola este greșită. Verifică-le înainte să încerci din nou.</value></data>
+  <data name="Login_RateLimited" xml:space="preserve"><value>Prea multe încercări de conectare. Așteaptă înainte să încerci din nou; alte încercări pot prelungi limita.</value></data>
+  <data name="Login_GuardCodeRejected" xml:space="preserve"><value>Codul Steam Guard este greșit. Încearcă din nou cu un cod nou.</value></data>
+  <data name="Login_GuardExpired" xml:space="preserve"><value>Cererea Steam Guard a expirat sau a fost respinsă. Conectează-te din nou.</value></data>
+  <data name="Login_TimedOut" xml:space="preserve"><value>Conectarea a durat prea mult. Încearcă din nou.</value></data>
+  <data name="Login_NoInternet" xml:space="preserve"><value>Nu există conexiune la internet. Conectează-te la internet și încearcă din nou.</value></data>
+  <data name="Login_SteamUnreachable" xml:space="preserve"><value>Steam nu a putut fi contactat. Verifică internetul și încearcă din nou.</value></data>
+  <data name="Login_AccountRestricted" xml:space="preserve"><value>Steam a restricționat acest cont. Verifică-l pe site-ul Steam.</value></data>
+  <data name="Login_Refused" xml:space="preserve"><value>Steam a refuzat conectarea. Verifică-ți contul pe site-ul Steam.</value></data>
+  <data name="Login_Cancelled" xml:space="preserve"><value>Conectarea a fost anulată.</value></data>
+  <data name="Guard_DeviceCode" xml:space="preserve"><value>Introdu codul din aplicația Steam Guard.</value></data>
+  <data name="Guard_DeviceCodeWrong" xml:space="preserve"><value>Cod incorect. Introdu noul cod Steam Guard.</value></data>
+  <data name="Guard_EmailCode" xml:space="preserve"><value>Introdu codul trimis la {0}.</value></data>
+  <data name="Guard_EmailCodeWrong" xml:space="preserve"><value>Cod incorect. Verifică mesajul trimis la {0}.</value></data>
+  <data name="Guard_ApproveOnPhone" xml:space="preserve"><value>Aprobă conectarea în aplicația Steam de pe telefon.</value></data>
+  <data name="Mappings_Eyebrow" xml:space="preserve"><value>ANDROID → STEAM</value></data>
+  <data name="Mappings_Title" xml:space="preserve"><value>Jocurile tale</value></data>
+  <data name="Mappings_Subtitle" xml:space="preserve"><value>Alege ce joc afișezi când deschizi o aplicație.</value></data>
+  <data name="Mappings_List" xml:space="preserve"><value>APLICAȚII ASOCIATE</value></data>
+  <data name="Mappings_EmptyTitle" xml:space="preserve"><value>Asociază primul joc</value></data>
+  <data name="Mappings_EmptyText" xml:space="preserve"><value>Alege o aplicație instalată, apoi caută jocul Steam după nume sau introdu AppID-ul.</value></data>
+  <data name="Mappings_Edit" xml:space="preserve"><value>Editează asocierea</value></data>
+  <data name="Mappings_Note" xml:space="preserve"><value>Vizibilitatea jocului se alege din Acasă.</value></data>
+  <data name="Mappings_DeleteTitle" xml:space="preserve"><value>Ștergi maparea?</value></data>
+  <data name="Mappings_DeleteText" xml:space="preserve"><value>{0}: istoricul local se păstrează.</value></data>
+  <data name="Mapping_Disabled" xml:space="preserve"><value>Dezactivată</value></data>
+  <data name="Mapping_NotInstalled" xml:space="preserve"><value>Neinstalată</value></data>
+  <data name="Mapping_HiddenLabel" xml:space="preserve"><value>Ascuns pe Steam</value></data>
+  <data name="Mapping_Shared" xml:space="preserve"><value>Același joc Steam ca: {0}</value></data>
+  <data name="Editor_Title" xml:space="preserve"><value>Asociază o aplicație</value></data>
+  <data name="Editor_ChooseApp" xml:space="preserve"><value>Selectează o aplicație din listă</value></data>
+  <data name="Editor_NotInstalled" xml:space="preserve"><value>{0} · neinstalată</value></data>
+  <data name="Editor_NotInstalledText" xml:space="preserve"><value>Aplicația nu este instalată. Poți schimba jocul, îl poți ascunde sau poți opri asocierea.</value></data>
+  <data name="Editor_AppIdHint" xml:space="preserve"><value>Steam AppID, ex. 570</value></data>
+  <data name="Editor_EnterAppId" xml:space="preserve"><value>Caută un joc sau introdu AppID-ul lui.</value></data>
+  <data name="Editor_GameNotFound" xml:space="preserve"><value>Joc negăsit. Verifică AppID-ul sau conexiunea.</value></data>
+  <data name="Editor_FindGame" xml:space="preserve"><value>Caută un joc Steam</value></data>
+  <data name="Editor_Enabled" xml:space="preserve"><value>Asociere activă</value></data>
+  <data name="Editor_Hide" xml:space="preserve"><value>Ascunde acest joc pe Steam</value></data>
+  <data name="Editor_HideText" xml:space="preserve"><value>Timpul se înregistrează în continuare pe telefon. Prietenii văd statusul tău obișnuit. Un mod mai privat nu devine mai puțin privat.</value></data>
+  <data name="Editor_SearchApps" xml:space="preserve"><value>Caută o aplicație instalată</value></data>
+  <data name="Editor_SystemApps" xml:space="preserve"><value>Include aplicații de sistem</value></data>
+  <data name="Editor_NoApps" xml:space="preserve"><value>Nicio aplicație găsită. Schimbă căutarea sau include aplicațiile de sistem.</value></data>
+  <data name="Editor_Save" xml:space="preserve"><value>Salvează asocierea</value></data>
+  <data name="Picker_Title" xml:space="preserve"><value>Caută un joc Steam</value></data>
+  <data name="Picker_Store" xml:space="preserve"><value>Magazin Steam</value></data>
+  <data name="Picker_Library" xml:space="preserve"><value>Biblioteca mea</value></data>
+  <data name="Picker_Search" xml:space="preserve"><value>Numele jocului</value></data>
+  <data name="Picker_Start" xml:space="preserve"><value>Scrie cel puțin două caractere din numele jocului.</value></data>
+  <data name="Picker_Searching" xml:space="preserve"><value>Se caută…</value></data>
+  <data name="Picker_NoResults" xml:space="preserve"><value>Niciun joc găsit. Încearcă alt nume sau revino și introdu AppID-ul.</value></data>
+  <data name="Picker_LibraryEmpty" xml:space="preserve"><value>Steam nu a trimis niciun joc. Biblioteca poate fi goală sau indisponibilă. Caută în magazin.</value></data>
+  <data name="Picker_LibraryTimeout" xml:space="preserve"><value>Steam a răspuns prea greu. Încearcă din nou sau caută în magazin.</value></data>
+  <data name="Picker_LocalOnly" xml:space="preserve"><value>Modul Doar local nu se conectează la Steam. Introdu AppID-ul sau alege alt mod din Acasă.</value></data>
+  <data name="Picker_RateLimited" xml:space="preserve"><value>Steam limitează căutările. Așteaptă un minut sau revino și introdu AppID-ul.</value></data>
+  <data name="Picker_Offline" xml:space="preserve"><value>Magazinul Steam nu a putut fi contactat. Verifică internetul.</value></data>
+  <data name="Picker_Failed" xml:space="preserve"><value>Magazinul Steam a răspuns neașteptat. Încearcă din nou sau revino și introdu AppID-ul.</value></data>
+  <data name="Picker_Results_one" xml:space="preserve"><value>{0} joc</value></data>
+  <data name="Picker_Results_few" xml:space="preserve"><value>{0} jocuri</value></data>
+  <data name="Picker_Results_other" xml:space="preserve"><value>{0} de jocuri</value></data>
+  <data name="Friends_Eyebrow" xml:space="preserve"><value>COMUNITATEA TA</value></data>
+  <data name="Friends_Live" xml:space="preserve"><value>LIVE</value></data>
+  <data name="Friends_Offline" xml:space="preserve"><value>OFFLINE</value></data>
+  <data name="Friends_WordPlaying" xml:space="preserve"><value>în joc</value></data>
+  <data name="Friends_WordOnline" xml:space="preserve"><value>online</value></data>
+  <data name="Friends_Word_one" xml:space="preserve"><value>prieten</value></data>
+  <data name="Friends_Word_few" xml:space="preserve"><value>prieteni</value></data>
+  <data name="Friends_Word_other" xml:space="preserve"><value>de prieteni</value></data>
+  <data name="Friends_Summary" xml:space="preserve"><value>{0} în joc · {1} online · {2}</value></data>
+  <data name="Friends_Search" xml:space="preserve"><value>Caută un prieten sau un joc</value></data>
+  <data name="Friends_SearchDescription" xml:space="preserve"><value>Caută prieteni după nume sau joc</value></data>
+  <data name="Filter_All" xml:space="preserve"><value>Toți</value></data>
+  <data name="Filter_Playing" xml:space="preserve"><value>În joc</value></data>
+  <data name="Filter_Online" xml:space="preserve"><value>Online</value></data>
+  <data name="Filter_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Friends_SectionPlaying" xml:space="preserve"><value>ÎN JOC</value></data>
+  <data name="Friends_SectionOnline" xml:space="preserve"><value>ONLINE</value></data>
+  <data name="Friends_SectionOffline" xml:space="preserve"><value>OFFLINE</value></data>
+  <data name="Friends_Reload" xml:space="preserve"><value>Reîncarcă prietenii și detaliile lipsă</value></data>
+  <data name="Friends_Connect" xml:space="preserve"><value>Conectează Steam</value></data>
+  <data name="Friends_ChangeMode" xml:space="preserve"><value>Schimbă modul din Acasă</value></data>
+  <data name="Friends_LocalOnly" xml:space="preserve"><value>Doar local · Steam deconectat</value></data>
+  <data name="Friends_LoadingList" xml:space="preserve"><value>Se încarcă lista Steam…</value></data>
+  <data name="Friends_LoadingActivity" xml:space="preserve"><value>Se încarcă activitatea · {0}/{1}</value></data>
+  <data name="Friends_Slow" xml:space="preserve"><value>Steam răspunde lent. Reîncearcă pentru detaliile lipsă.</value></data>
+  <data name="Friends_Loaded" xml:space="preserve"><value>{0} · activitate actualizată</value></data>
+  <data name="Friends_OpenDescription" xml:space="preserve"><value>Vezi activitatea și profilul: {0}</value></data>
+  <data name="Friends_Store" xml:space="preserve"><value>Magazin ↗</value></data>
+  <data name="Friends_Library" xml:space="preserve"><value>Jocurile mele ↗</value></data>
+  <data name="Friends_Profile" xml:space="preserve"><value>Profilul meu ↗</value></data>
+  <data name="FriendsEmpty_LocalOnlyTitle" xml:space="preserve"><value>Ești în modul Doar local</value></data>
+  <data name="FriendsEmpty_LocalOnlyText" xml:space="preserve"><value>Alege alt mod de vizibilitate din Acasă pentru a vedea prietenii.</value></data>
+  <data name="FriendsEmpty_NotConnectedTitle" xml:space="preserve"><value>Aproape de prietenii tăi</value></data>
+  <data name="FriendsEmpty_NotConnectedText" xml:space="preserve"><value>Conectează Steam pentru statusuri, jocuri și profiluri live.</value></data>
+  <data name="FriendsEmpty_SlowTitle" xml:space="preserve"><value>Steam răspunde mai greu</value></data>
+  <data name="FriendsEmpty_SlowText" xml:space="preserve"><value>Reîncearcă încărcarea sau verifică conexiunea la internet.</value></data>
+  <data name="FriendsEmpty_LoadingTitle" xml:space="preserve"><value>Se încarcă prietenii…</value></data>
+  <data name="FriendsEmpty_LoadingText" xml:space="preserve"><value>Lista apare imediat ce Steam trimite primele date.</value></data>
+  <data name="FriendsEmpty_NoFriendsTitle" xml:space="preserve"><value>Lista ta de prieteni este goală</value></data>
+  <data name="FriendsEmpty_NoFriendsText" xml:space="preserve"><value>Prietenii adăugați pe Steam vor apărea aici.</value></data>
+  <data name="FriendsEmpty_NoMatchTitle" xml:space="preserve"><value>Niciun prieten găsit</value></data>
+  <data name="FriendsEmpty_NoMatchText" xml:space="preserve"><value>Încearcă alt nume, joc sau filtru.</value></data>
+  <data name="Profile_Eyebrow" xml:space="preserve"><value>PROFIL STEAM</value></data>
+  <data name="Profile_Close" xml:space="preserve"><value>Închide profilul prietenului</value></data>
+  <data name="Profile_StoreGame" xml:space="preserve"><value>Vezi jocul în magazin ↗</value></data>
+  <data name="Profile_About" xml:space="preserve"><value>Despre acest prieten</value></data>
+  <data name="Profile_MemberSince" xml:space="preserve"><value>Pe Steam din {0}</value></data>
+  <data name="Profile_Unavailable" xml:space="preserve"><value>Detaliile profilului nu sunt disponibile. Poți deschide profilul în Steam.</value></data>
+  <data name="Profile_NoDetails" xml:space="preserve"><value>Acest prieten nu a publicat alte detalii de profil.</value></data>
+  <data name="Profile_Failed" xml:space="preserve"><value>Profilul nu a putut fi încărcat. Poți încerca din nou.</value></data>
+  <data name="Profile_Reload" xml:space="preserve"><value>Reîncarcă detaliile</value></data>
+  <data name="Profile_Open" xml:space="preserve"><value>Deschide profilul Steam ↗</value></data>
+  <data name="Stats_Eyebrow" xml:space="preserve"><value>ISTORIC LOCAL</value></data>
+  <data name="Stats_Title" xml:space="preserve"><value>Timp de joc</value></data>
+  <data name="Stats_Reload" xml:space="preserve"><value>Actualizează</value></data>
+  <data name="Stats_Games" xml:space="preserve"><value>Jocuri</value></data>
+  <data name="Stats_Days" xml:space="preserve"><value>Zile</value></data>
+  <data name="Stats_Weeks" xml:space="preserve"><value>Săptămâni</value></data>
+  <data name="Stats_Total" xml:space="preserve"><value>TOTAL ÎNREGISTRAT</value></data>
+  <data name="Stats_GameCount" xml:space="preserve"><value>Jocuri în istoric</value></data>
+  <data name="Stats_EmptyTitle" xml:space="preserve"><value>Încă nu ai sesiuni înregistrate</value></data>
+  <data name="Stats_EmptyText" xml:space="preserve"><value>Asociază o aplicație, pornește monitorizarea și joacă. Timpul înregistrat va apărea aici.</value></data>
+  <data name="Stats_Note" xml:space="preserve"><value>Timp local, în toate modurile de vizibilitate. Steam gestionează separat orele din cont.</value></data>
+  <data name="Stats_Older" xml:space="preserve"><value>Perioada anterioară</value></data>
+  <data name="Stats_Newer" xml:space="preserve"><value>Perioada următoare</value></data>
+  <data name="Stats_Selected" xml:space="preserve"><value>Selectat</value></data>
+  <data name="Stats_NoSessions" xml:space="preserve"><value>Nicio sesiune în această perioadă.</value></data>
+  <data name="Stats_Active" xml:space="preserve"><value>În desfășurare</value></data>
+  <data name="Stats_PartOfSession" xml:space="preserve"><value>{0} aici, din {1}</value></data>
+  <data name="Stats_SplitNote" xml:space="preserve"><value>Se folosește fusul orar al telefonului, iar săptămâna începe luni. Dacă o sesiune trece de miezul nopții, timpul jucat se împarte proporțional între zile.</value></data>
+  <data name="Stats_DeleteTitle" xml:space="preserve"><value>Ștergi sesiunea?</value></data>
+  <data name="Stats_DeleteText" xml:space="preserve"><value>{0} · {1} · {2}. Ștergerea este definitivă. Importul unui backup pe acest telefon nu o readuce.</value></data>
+  <data name="Stats_DeleteDescription" xml:space="preserve"><value>Șterge sesiunea: {0}, {1}</value></data>
+  <data name="Settings_Subtitle" xml:space="preserve"><value>Aspect, conexiune și datele tale.</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>Aspect și monitorizare</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Temă</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Limbă</value></data>
+  <data name="Settings_Detection" xml:space="preserve"><value>Verifică jocul la fiecare</value></data>
+  <data name="Settings_DetectionText" xml:space="preserve"><value>2 secunde: reacție rapidă. 5–10 secunde: mai puține verificări.</value></data>
+  <data name="Settings_FriendsText" xml:space="preserve"><value>Detaliile prietenilor se încarcă doar cât timp ai fila deschisă. Pentru zero trafic Steam, alege Doar local din Acasă.</value></data>
+  <data name="Settings_ExitDelay" xml:space="preserve"><value>Păstrează pe Steam jocul închis</value></data>
+  <data name="Settings_ExitDelayOff" xml:space="preserve"><value>Oprit</value></data>
+  <data name="Settings_ExitDelayText" xml:space="preserve"><value>Poți răspunde la un mesaj fără ca jocul să se încheie pe Steam. Steam poate număra acest timp, dar Steamphone nu îl numără. Se oprește imediat dacă blochezi telefonul, oprești monitorizarea, schimbi vizibilitatea sau dezactivezi asocierea.</value></data>
+  <data name="Settings_KeepConnection" xml:space="preserve"><value>Conexiune cu ecranul blocat</value></data>
+  <data name="Settings_KeepConnectionText" xml:space="preserve"><value>Oprit implicit, pentru baterie. Pornit, menține procesorul activ și consumă mai mult. Timpul de joc se oprește la blocarea ecranului.</value></data>
+  <data name="Settings_AnnounceInvisible" xml:space="preserve"><value>Anunță jocul când sunt invizibil</value></data>
+  <data name="Settings_AnnounceInvisibleText" xml:space="preserve"><value>Opțional. Trimite jocul către Steam cu status Invizibil și poate permite înregistrarea orelor. Confidențialitatea profilului se configurează separat în Steam.</value></data>
+  <data name="Settings_Reminder" xml:space="preserve"><value>Amintește-mi după repornire</value></data>
+  <data name="Settings_ReminderText" xml:space="preserve"><value>Dacă monitorizarea era pornită la repornirea telefonului, o notificare îți permite să o reiei. Nu pornește niciodată singură.</value></data>
+  <data name="Settings_AlertNames" xml:space="preserve"><value>Arată numele prietenilor pe ecranul blocat</value></data>
+  <data name="Settings_AlertNamesText" xml:space="preserve"><value>Oprit implicit. Se aplică alertelor despre prieteni, pe care le pornești din profilul fiecăruia, în Prieteni.</value></data>
+  <data name="Settings_TileText" xml:space="preserve"><value>Poți porni și opri monitorizarea și din Setări rapide. Editează panoul Setări rapide și adaugă comutatorul Steamphone.</value></data>
+  <data name="Settings_Save" xml:space="preserve"><value>Salvează preferințele</value></data>
+  <data name="Settings_Saved" xml:space="preserve"><value>Setările au fost salvate.</value></data>
+  <data name="Settings_SavedNoNotifications" xml:space="preserve"><value>Setările au fost salvate, dar mementoul nu poate apărea cât timp notificările sunt oprite.</value></data>
+  <data name="Settings_Permissions" xml:space="preserve"><value>Permisiuni Android</value></data>
+  <data name="Settings_Usage" xml:space="preserve"><value>Acces la utilizare</value></data>
+  <data name="Settings_UsageGranted" xml:space="preserve"><value>Acces acordat</value></data>
+  <data name="Settings_UsageNeeded" xml:space="preserve"><value>Acces necesar pentru detectarea jocurilor</value></data>
+  <data name="Settings_UsageOpen" xml:space="preserve"><value>Deschide accesul la utilizare  ↗</value></data>
+  <data name="Settings_Battery" xml:space="preserve"><value>Baterie</value></data>
+  <data name="Settings_BatteryOptimized" xml:space="preserve"><value>Optimizare activă · poate întrerupe conexiunea</value></data>
+  <data name="Settings_BatteryFree" xml:space="preserve"><value>Fără restricții de optimizare</value></data>
+  <data name="Settings_BatteryOpen" xml:space="preserve"><value>Deschide optimizarea bateriei  ↗</value></data>
+  <data name="Settings_BatteryText" xml:space="preserve"><value>Alege Steamphone în lista Android. Unele telefoane au și o setare de pornire automată.</value></data>
+  <data name="Settings_Notifications" xml:space="preserve"><value>Notificări</value></data>
+  <data name="Settings_NotificationsAllowed" xml:space="preserve"><value>Notificări permise</value></data>
+  <data name="Settings_NotificationsNeeded" xml:space="preserve"><value>Activează notificările pentru monitorizare, mementouri și alerte</value></data>
+  <data name="Settings_NotificationsOpen" xml:space="preserve"><value>Deschide setările notificărilor  ↗</value></data>
+  <data name="Settings_Account" xml:space="preserve"><value>Cont Steam</value></data>
+  <data name="Settings_AccountText" xml:space="preserve"><value>Deconectarea elimină sesiunea salvată și alertele despre prieteni. Asocierile și istoricul rămân pe telefon.</value></data>
+  <data name="Settings_Logout" xml:space="preserve"><value>Deconectează contul</value></data>
+  <data name="Logout_Title" xml:space="preserve"><value>Te deconectezi?</value></data>
+  <data name="Logout_Text" xml:space="preserve"><value>Steamphone îi va cere lui Steam să anuleze sesiunea acestui telefon. Pentru reconectare vei avea nevoie de parolă și Steam Guard.</value></data>
+  <data name="Logout_Confirm" xml:space="preserve"><value>Deconectează</value></data>
+  <data name="Logout_NotRevokedTitle" xml:space="preserve"><value>Ești deconectat pe acest telefon</value></data>
+  <data name="Logout_NotRevokedText" xml:space="preserve"><value>Steam nu a confirmat anularea sesiunii. Pentru a încheia, elimină „Steamphone · Android” din dispozitivele autorizate din contul Steam.</value></data>
+  <data name="Logout_OpenDevices" xml:space="preserve"><value>Deschide Steam</value></data>
+  <data name="Backup_Title" xml:space="preserve"><value>Backup și transfer</value></data>
+  <data name="Backup_Text" xml:space="preserve"><value>Ia cu tine aplicațiile asociate, preferințele și istoricul de joc.</value></data>
+  <data name="Backup_Private" xml:space="preserve"><value>Fișier JSON. Nu conține parola, sesiunea Steam sau alertele despre prieteni.</value></data>
+  <data name="Backup_ExportButton" xml:space="preserve"><value>Exportă  ↗</value></data>
+  <data name="Backup_ImportButton" xml:space="preserve"><value>Importă  ↙</value></data>
+  <data name="Backup_ExportText" xml:space="preserve"><value>La export, alege unde salvezi fișierul din selectorul Android.</value></data>
+  <data name="Backup_ExportCancelled" xml:space="preserve"><value>Export anulat.</value></data>
+  <data name="Backup_ImportCancelled" xml:space="preserve"><value>Import anulat.</value></data>
+  <data name="Backup_Saved" xml:space="preserve"><value>Fișier salvat: {0}</value></data>
+  <data name="Backup_Import" xml:space="preserve"><value>Importă</value></data>
+  <data name="Backup_ImportTitle" xml:space="preserve"><value>Importă backup-ul?</value></data>
+  <data name="Backup_ImportText" xml:space="preserve"><value>Fișierul conține {0} și {1}. Preferințele și mapările din fișier se aplică; istoricul existent se păstrează, fără dublarea sesiunilor. Jocurile ascunse rămân ascunse.</value></data>
+  <data name="Backup_Imported" xml:space="preserve"><value>Import finalizat: {0} și {1}. Contul Steam nu a fost modificat.</value></data>
+  <data name="Backup_Skipped_one" xml:space="preserve"><value>{0} sesiune ștearsă anterior a fost omisă.</value></data>
+  <data name="Backup_Skipped_few" xml:space="preserve"><value>{0} sesiuni șterse anterior au fost omise.</value></data>
+  <data name="Backup_Skipped_other" xml:space="preserve"><value>{0} de sesiuni șterse anterior au fost omise.</value></data>
+  <data name="Error_SelectApp" xml:space="preserve"><value>Selectează aplicația din listă.</value></data>
+  <data name="Error_InvalidAppId" xml:space="preserve"><value>Introdu un Steam AppID valid, între 1 și 4294967295.</value></data>
+  <data name="Error_MappingExists" xml:space="preserve"><value>Aplicația are deja o mapare. Editeaz-o din lista Mapări.</value></data>
+  <data name="Error_MappingAppChanged" xml:space="preserve"><value>La editare păstrează aplicația selectată. Adaugă o mapare nouă pentru altă aplicație.</value></data>
+  <data name="Error_InvalidSettings" xml:space="preserve"><value>O setare are o valoare invalidă. Nu s-a salvat nimic.</value></data>
+  <data name="Error_ActiveSession" xml:space="preserve"><value>Sesiunea este în desfășurare. O poți șterge după ce ieși din joc.</value></data>
+  <data name="Error_SessionConflict" xml:space="preserve"><value>Un ID de sesiune din fișier aparține altui joc. Nu s-a importat nimic.</value></data>
+  <data name="Error_TotalTooLarge" xml:space="preserve"><value>Durata totală din fișier este prea mare. Nu s-a importat nimic.</value></data>
+  <data name="Error_BackupTooLarge" xml:space="preserve"><value>Backup-ul depășește limita de 32 MB.</value></data>
+  <data name="Error_BackupEmpty" xml:space="preserve"><value>Fișierul de backup este gol.</value></data>
+  <data name="Error_BackupInvalid" xml:space="preserve"><value>Fișierul nu este un backup Steamphone valid sau a fost creat de o versiune mai nouă.</value></data>
+  <data name="Error_BackupVersion" xml:space="preserve"><value>Format sau versiune de backup incompatibilă.</value></data>
+  <data name="Error_BackupSettings" xml:space="preserve"><value>Preferințele din fișier sunt invalide.</value></data>
+  <data name="Error_BackupTooManyRows" xml:space="preserve"><value>Fișierul conține prea multe înregistrări sau liste invalide.</value></data>
+  <data name="Error_BackupMapping" xml:space="preserve"><value>Fișierul conține o mapare invalidă.</value></data>
+  <data name="Error_BackupDuplicateMappings" xml:space="preserve"><value>Fișierul conține mapări duplicate.</value></data>
+  <data name="Error_BackupSession" xml:space="preserve"><value>Fișierul conține sesiuni invalide sau duplicate.</value></data>
+  <data name="Error_BackupGame" xml:space="preserve"><value>Fișierul conține un nume de aplicație, pachet sau AppID invalid.</value></data>
+  <data name="Error_CredentialsRequired" xml:space="preserve"><value>Completează contul și parola Steam.</value></data>
+  <data name="Error_LocalOnly" xml:space="preserve"><value>Modul Doar local nu se conectează la Steam. Alege alt mod din Acasă.</value></data>
+  <data name="Error_ConnectionClosed" xml:space="preserve"><value>Conexiunea Steam s-a închis.</value></data>
+  <data name="Error_SessionUnavailable" xml:space="preserve"><value>Sesiunea nu mai este disponibilă. Conectează-te din nou.</value></data>
+  <data name="Error_LibraryUnavailable" xml:space="preserve"><value>Biblioteca nu este disponibilă. Conectează Steam din Acasă sau caută în magazin.</value></data>
+  <data name="Error_ServiceNotStarted" xml:space="preserve"><value>Android nu a pornit serviciul. Redeschide aplicația și încearcă din nou.</value></data>
+  <data name="Error_ServiceStillStopping" xml:space="preserve"><value>Serviciul încă se oprește. Reîncearcă în câteva secunde.</value></data>
+  <data name="Error_FileNeedsOpenApp" xml:space="preserve"><value>Deschide aplicația pentru a selecta un fișier.</value></data>
+  <data name="Error_FilePickerOpen" xml:space="preserve"><value>Există deja un selector de fișiere deschis.</value></data>
+  <data name="Error_FileNotWritable" xml:space="preserve"><value>Fișierul nu poate fi salvat acolo. Alege altă locație.</value></data>
+  <data name="Error_FileNotReadable" xml:space="preserve"><value>Fișierul selectat nu poate fi citit.</value></data>
+  <data name="Error_Cancelled" xml:space="preserve"><value>Operația a fost anulată.</value></data>
+  <data name="Error_Timeout" xml:space="preserve"><value>Operația a durat prea mult. Încearcă din nou.</value></data>
+  <data name="Error_Network" xml:space="preserve"><value>Conexiunea nu a reușit. Verifică internetul.</value></data>
+  <data name="Error_File" xml:space="preserve"><value>Fișierul nu a putut fi citit sau salvat.</value></data>
+  <data name="Error_Unexpected" xml:space="preserve"><value>A apărut o eroare ({0}). Încearcă din nou.</value></data>
+</root>

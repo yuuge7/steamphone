@@ -2,26 +2,26 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Steamphone.ViewModels"
+             xmlns:l="clr-namespace:Steamphone.Services"
              xmlns:core="clr-namespace:Steamphone.Core;assembly=Steamphone.Core"
-             x:Class="Steamphone.Views.MappingsPage" x:DataType="vm:MappingsViewModel" Title="Mapări">
+             x:Class="Steamphone.Views.MappingsPage" x:DataType="vm:MappingsViewModel" Title="{l:T Tab_Mappings}">
   <Grid Padding="24,20,24,16" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="20" MaximumWidthRequest="720" HorizontalOptions="Fill">
     <VerticalStackLayout Spacing="5">
-      <Label Text="ANDROID → STEAM" Style="{StaticResource Eyebrow}" />
-      <Label Text="Jocurile tale" Style="{StaticResource Title}" />
-      <Label Text="Alege ce joc afișezi când deschizi o aplicație." Style="{StaticResource Subtitle}" />
+      <Label Text="{l:T Mappings_Eyebrow}" Style="{StaticResource Eyebrow}" />
+      <Label Text="{l:T Mappings_Title}" Style="{StaticResource Title}" />
+      <Label Text="{l:T Mappings_Subtitle}" Style="{StaticResource Subtitle}" />
     </VerticalStackLayout>
-    <Button Grid.Row="1" Text="Asociază o aplicație  +" Command="{Binding AddCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+    <Button Grid.Row="1" Text="{l:T Add_App}" Command="{Binding AddCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
     <VerticalStackLayout Grid.Row="2" Spacing="8">
-      <Grid ColumnDefinitions="*,Auto"><Label Text="APLICAȚII ASOCIATE" Style="{StaticResource Eyebrow}" FontSize="10" /><Label Grid.Column="1" Text="{Binding Mappings.Count}" Style="{StaticResource Data}" /></Grid>
+      <Grid ColumnDefinitions="*,Auto"><Label Text="{l:T Mappings_List}" Style="{StaticResource Eyebrow}" FontSize="10" /><Label Grid.Column="1" Text="{Binding Mappings.Count}" Style="{StaticResource Data}" /></Grid>
       <Label Style="{StaticResource Error}" /><ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
     </VerticalStackLayout>
     <CollectionView Grid.Row="3" ItemsSource="{Binding Mappings}" SelectionMode="None">
       <CollectionView.EmptyView>
         <VerticalStackLayout Padding="0,32" Spacing="14">
           <Image Source="mapping_empty.png" WidthRequest="72" HeightRequest="72" HorizontalOptions="Start" />
-          <Label Text="Asociază primul joc" Style="{StaticResource SectionTitle}" />
-          <Label Text="Alege o aplicație instalată și introdu AppID-ul jocului Steam pe care vrei să-l afișezi." Style="{StaticResource Subtitle}" />
-          <Label Text="Găsești AppID-ul în adresa paginii jocului din magazinul Steam." Style="{StaticResource Caption}" />
+          <Label Text="{l:T Mappings_EmptyTitle}" Style="{StaticResource SectionTitle}" />
+          <Label Text="{l:T Mappings_EmptyText}" Style="{StaticResource Subtitle}" />
         </VerticalStackLayout>
       </CollectionView.EmptyView>
       <CollectionView.ItemTemplate>
@@ -33,19 +33,20 @@
                 <VerticalStackLayout Grid.Column="1" Spacing="5">
                   <Label Text="{Binding DisplayName}" FontFamily="BarlowSemiBold" FontSize="18" MaxLines="2" />
                   <Label Text="{Binding SteamGameName}" Style="{StaticResource Caption}" FontSize="13" MaxLines="2" LineBreakMode="TailTruncation" />
-                  <Label Text="Dezactivată" TextColor="{AppThemeBinding Light=#91601B, Dark=#DFBB7A}" IsVisible="{Binding Enabled, Converter={StaticResource Not}}" FontSize="12" />
+                  <Label Text="{Binding State}" TextColor="{AppThemeBinding Light=#91601B, Dark=#DFBB7A}" IsVisible="{Binding HasState}" FontSize="12" />
+                  <Label Text="{Binding Shared}" IsVisible="{Binding HasShared}" Style="{StaticResource Caption}" />
                 </VerticalStackLayout>
               </Grid>
               <BoxView Style="{StaticResource Divider}" />
               <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                <Button Text="Editează asocierea" Style="{StaticResource Quiet}" FontSize="13" Padding="4,10" Command="{Binding EditCommand, Source={RelativeSource AncestorType={x:Type vm:MappingsViewModel}}, x:DataType=vm:MappingsViewModel}" CommandParameter="{Binding .}" />
-                <Button Grid.Column="1" Text="Șterge" Style="{StaticResource Quiet}" TextColor="{AppThemeBinding Light=#AD3044, Dark=#F3A1AA}" FontSize="13" Padding="4,10" Command="{Binding DeleteCommand, Source={RelativeSource AncestorType={x:Type vm:MappingsViewModel}}, x:DataType=vm:MappingsViewModel}" CommandParameter="{Binding .}" />
+                <Button Text="{l:T Mappings_Edit}" Style="{StaticResource Quiet}" FontSize="13" Padding="4,10" Command="{Binding EditCommand, Source={RelativeSource AncestorType={x:Type vm:MappingsViewModel}}, x:DataType=vm:MappingsViewModel}" CommandParameter="{Binding .}" />
+                <Button Grid.Column="1" Text="{l:T Delete}" Style="{StaticResource Quiet}" TextColor="{AppThemeBinding Light=#AD3044, Dark=#F3A1AA}" FontSize="13" Padding="4,10" Command="{Binding DeleteCommand, Source={RelativeSource AncestorType={x:Type vm:MappingsViewModel}}, x:DataType=vm:MappingsViewModel}" CommandParameter="{Binding .}" />
               </Grid>
             </VerticalStackLayout>
           </Border>
         </DataTemplate>
       </CollectionView.ItemTemplate>
-      <CollectionView.Footer><Label Text="Vizibilitatea jocului se alege din Acasă." Style="{StaticResource Caption}" Margin="0,16" /></CollectionView.Footer>
+      <CollectionView.Footer><Label Text="{l:T Mappings_Note}" Style="{StaticResource Caption}" Margin="0,16" /></CollectionView.Footer>
     </CollectionView>
   </Grid>
 </ContentPage>

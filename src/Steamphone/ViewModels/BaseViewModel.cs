@@ -1,9 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Steamphone.Core.Localization;
 
 namespace Steamphone.ViewModels;
 
 public abstract partial class BaseViewModel : ObservableObject
 {
+    protected static AppText Text => AppText.Current;
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private string error = "";
     public bool HasError => !string.IsNullOrEmpty(Error);
@@ -15,9 +17,13 @@ public abstract partial class BaseViewModel : ObservableObject
         IsBusy = true;
         Error = "";
         try { await action(); }
-        catch (OperationCanceledException) { Error = "Operația a fost anulată."; }
-        catch (Exception ex) { Error = ex.Message; }
+        catch (Exception ex) { ShowError(ex); }
         finally { IsBusy = false; }
+    }
+    public void ShowError(Exception ex)
+    {
+        System.Diagnostics.Debug.WriteLine(ex);
+        Error = Text.Error(ex);
     }
     public virtual Task RefreshAsync() => Task.CompletedTask;
 }

@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Add_App" xml:space="preserve"><value>Map an app  +</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Tab_Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Tab_Friends" xml:space="preserve"><value>Friends</value></data>
+  <data name="Tab_Mappings" xml:space="preserve"><value>Mappings</value></data>
+  <data name="Tab_Stats" xml:space="preserve"><value>Stats</value></data>
+  <data name="Tab_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Seconds_one" xml:space="preserve"><value>{0} second</value></data>
+  <data name="Seconds_few" xml:space="preserve"><value>{0} seconds</value></data>
+  <data name="Seconds_other" xml:space="preserve"><value>{0} seconds</value></data>
+  <data name="Minutes_one" xml:space="preserve"><value>{0} minute</value></data>
+  <data name="Minutes_few" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Minutes_other" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Hours_one" xml:space="preserve"><value>{0} hour</value></data>
+  <data name="Hours_few" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Hours_other" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Days_one" xml:space="preserve"><value>{0} day</value></data>
+  <data name="Days_few" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Days_other" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Friends_one" xml:space="preserve"><value>{0} friend</value></data>
+  <data name="Friends_few" xml:space="preserve"><value>{0} friends</value></data>
+  <data name="Friends_other" xml:space="preserve"><value>{0} friends</value></data>
+  <data name="Mappings_one" xml:space="preserve"><value>{0} mapping</value></data>
+  <data name="Mappings_few" xml:space="preserve"><value>{0} mappings</value></data>
+  <data name="Mappings_other" xml:space="preserve"><value>{0} mappings</value></data>
+  <data name="Sessions_one" xml:space="preserve"><value>{0} session</value></data>
+  <data name="Sessions_few" xml:space="preserve"><value>{0} sessions</value></data>
+  <data name="Sessions_other" xml:space="preserve"><value>{0} sessions</value></data>
+  <data name="Duration_HoursMinutes" xml:space="preserve"><value>{0} and {1}</value></data>
+  <data name="LastSeen" xml:space="preserve"><value>Last online: {0} ago</value></data>
+  <data name="LastSeen_Now" xml:space="preserve"><value>Last online: moments ago</value></data>
+  <data name="Status_Online" xml:space="preserve"><value>Online</value></data>
+  <data name="Status_Away" xml:space="preserve"><value>Away</value></data>
+  <data name="Status_Busy" xml:space="preserve"><value>Busy</value></data>
+  <data name="Status_Snooze" xml:space="preserve"><value>Snooze</value></data>
+  <data name="Status_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Device_Mobile" xml:space="preserve"><value>On mobile</value></data>
+  <data name="Device_Web" xml:space="preserve"><value>In a browser</value></data>
+  <data name="Device_Vr" xml:space="preserve"><value>In VR</value></data>
+  <data name="Device_BigPicture" xml:space="preserve"><value>Big Picture</value></data>
+  <data name="Friend_PlayingAppId" xml:space="preserve"><value>Playing · AppID {0}</value></data>
+  <data name="Friend_Joinable" xml:space="preserve"><value>Friends can join</value></data>
+  <data name="Visibility_Public" xml:space="preserve"><value>Game visible</value></data>
+  <data name="Visibility_Invisible" xml:space="preserve"><value>Invisible</value></data>
+  <data name="Visibility_OnlineOnly" xml:space="preserve"><value>Online only</value></data>
+  <data name="Visibility_LocalOnly" xml:space="preserve"><value>Local only</value></data>
+  <data name="Mode_Public" xml:space="preserve"><value>GAME VISIBLE</value></data>
+  <data name="Mode_Invisible" xml:space="preserve"><value>INVISIBLE</value></data>
+  <data name="Mode_OnlineOnly" xml:space="preserve"><value>ONLINE · GAME HIDDEN</value></data>
+  <data name="Mode_LocalOnly" xml:space="preserve"><value>ON THIS PHONE ONLY</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>Same as phone</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Same as phone</value></data>
+  <data name="Game_Loading" xml:space="preserve"><value>Loading the game's name…</value></data>
+  <data name="Game_Unavailable" xml:space="preserve"><value>The game's name isn't available</value></data>
+  <data name="Steam_Disconnected" xml:space="preserve"><value>Disconnected</value></data>
+  <data name="Steam_Connecting" xml:space="preserve"><value>Connecting to Steam…</value></data>
+  <data name="Steam_SigningIn" xml:space="preserve"><value>Signing in to Steam…</value></data>
+  <data name="Steam_CheckingSession" xml:space="preserve"><value>Connected. Checking the game session…</value></data>
+  <data name="Steam_PlayingElsewhere" xml:space="preserve"><value>Another device is running a game. Your game will show when that one closes.</value></data>
+  <data name="Steam_Connected" xml:space="preserve"><value>Connected to Steam</value></data>
+  <data name="Steam_ConnectionLost" xml:space="preserve"><value>Connection lost. Reconnecting.</value></data>
+  <data name="Steam_RetryRequested" xml:space="preserve"><value>Reconnecting…</value></data>
+  <data name="Steam_RetryIn" xml:space="preserve"><value>Couldn't connect. Next attempt in {0}.</value></data>
+  <data name="Steam_SignInFailed" xml:space="preserve"><value>Sign-in failed.</value></data>
+  <data name="Steam_SignInNeeded" xml:space="preserve"><value>Sign in to your Steam account.</value></data>
+  <data name="Steam_SessionExpired" xml:space="preserve"><value>Your session expired. Sign in again.</value></data>
+  <data name="Steam_SessionElsewhere" xml:space="preserve"><value>Steam is using another session. Restart the connection when that one ends.</value></data>
+  <data name="Steam_ClosedBySteam" xml:space="preserve"><value>Steam closed the session: {0}.</value></data>
+  <data name="Steam_ProtocolError" xml:space="preserve"><value>Steam error: {0}</value></data>
+  <data name="Monitor_Stopped" xml:space="preserve"><value>Monitoring is off</value></data>
+  <data name="Monitor_Fault" xml:space="preserve"><value>Monitoring stopped: {0}</value></data>
+  <data name="Monitor_Starting" xml:space="preserve"><value>Monitoring is starting…</value></data>
+  <data name="Monitor_NeedsUsageAccess" xml:space="preserve"><value>Allow usage access in Settings.</value></data>
+  <data name="Monitor_Locked" xml:space="preserve"><value>Phone locked · playtime paused</value></data>
+  <data name="Monitor_Waiting" xml:space="preserve"><value>Waiting for a mapped game</value></data>
+  <data name="Monitor_Playing" xml:space="preserve"><value>Tracking {0}</value></data>
+  <data name="Monitor_Leaving" xml:space="preserve"><value>{0} is closed but still shown on Steam for a moment</value></data>
+  <data name="Notify_Public" xml:space="preserve"><value>Game visible on Steam</value></data>
+  <data name="Notify_GameHidden" xml:space="preserve"><value>This game is hidden from Steam</value></data>
+  <data name="Notify_Invisible" xml:space="preserve"><value>Invisible · game not sent</value></data>
+  <data name="Notify_InvisibleAnnounced" xml:space="preserve"><value>Invisible · game sent to Steam</value></data>
+  <data name="Notify_OnlineOnly" xml:space="preserve"><value>Online · game hidden</value></data>
+  <data name="Notify_LocalOnly" xml:space="preserve"><value>Local only · no Steam</value></data>
+  <data name="Notify_Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Channel_Monitoring" xml:space="preserve"><value>Steam presence</value></data>
+  <data name="Channel_MonitoringDetail" xml:space="preserve"><value>Steam connection and app monitoring</value></data>
+  <data name="Channel_Reminder" xml:space="preserve"><value>Reminder after restart</value></data>
+  <data name="Channel_ReminderDetail" xml:space="preserve"><value>Offers to resume monitoring after the phone restarts</value></data>
+  <data name="Channel_Friends" xml:space="preserve"><value>Friend alerts</value></data>
+  <data name="Channel_FriendsDetail" xml:space="preserve"><value>When friends you chose start a game</value></data>
+  <data name="Reminder_Title" xml:space="preserve"><value>Resume monitoring?</value></data>
+  <data name="Reminder_Text" xml:space="preserve"><value>Monitoring was on before your phone restarted.</value></data>
+  <data name="Reminder_Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Tile_Off" xml:space="preserve"><value>Monitoring off</value></data>
+  <data name="Alert_Hidden" xml:space="preserve"><value>A friend started a game</value></data>
+  <data name="Alert_Playing" xml:space="preserve"><value>Started a game</value></data>
+  <data name="Alert_PlayingGame" xml:space="preserve"><value>Started playing {0}</value></data>
+  <data name="Alert_On" xml:space="preserve"><value>Alert on</value></data>
+  <data name="Alert_Title" xml:space="preserve"><value>Alert me when they start a game</value></data>
+  <data name="Alert_Text" xml:space="preserve"><value>Works while monitoring is connected to Steam. To get alerts with the phone locked, turn on “Stay connected while locked” in Settings. That uses more battery.</value></data>
+  <data name="Alert_NotificationsOff" xml:space="preserve"><value>Alerts are saved, but notifications are off. Allow them in Settings.</value></data>
+  <data name="Preview_Applying" xml:space="preserve"><value>Applying the mode…</value></data>
+  <data name="Preview_Stopped" xml:space="preserve"><value>Monitoring is off</value></data>
+  <data name="Preview_Disconnecting" xml:space="preserve"><value>Closing the Steam connection…</value></data>
+  <data name="Preview_LocalOnly" xml:space="preserve"><value>Offline · Steam connection off</value></data>
+  <data name="Preview_WaitingForSteam" xml:space="preserve"><value>Waiting for Steam to connect</value></data>
+  <data name="Preview_OnlineOnly" xml:space="preserve"><value>Online · Steamphone shows no game</value></data>
+  <data name="Preview_Invisible" xml:space="preserve"><value>Friends see you offline · game not sent</value></data>
+  <data name="Preview_InvisibleNoGame" xml:space="preserve"><value>Invisible · no active game</value></data>
+  <data name="Preview_InvisibleChecking" xml:space="preserve"><value>Invisible · checking the game session</value></data>
+  <data name="Preview_InvisibleWaiting" xml:space="preserve"><value>Invisible · game waiting</value></data>
+  <data name="Preview_InvisibleSent" xml:space="preserve"><value>Invisible · game sent to Steam</value></data>
+  <data name="Preview_GameHidden" xml:space="preserve"><value>{0} · game hidden</value></data>
+  <data name="Preview_Checking" xml:space="preserve"><value>Checking the game session…</value></data>
+  <data name="Preview_Blocked" xml:space="preserve"><value>Game waiting · another device is active</value></data>
+  <data name="Preview_NoGame" xml:space="preserve"><value>No game · {0}</value></data>
+  <data name="Preview_Playing" xml:space="preserve"><value>Playing · {0}</value></data>
+  <data name="Privacy_Public" xml:space="preserve"><value>Your mapped game shows on Steam. When you close it, your status returns to the one below. You can hide a single game in its mapping.</value></data>
+  <data name="Privacy_Invisible" xml:space="preserve"><value>You stay connected and can see friends. Your game isn't sent, and playtime is saved on this phone. In Settings, you can choose to send games while invisible.</value></data>
+  <data name="Privacy_InvisibleAnnounced" xml:space="preserve"><value>You are invisible, and Settings allows your game to be sent. Steam receives the game, and Valve decides whether hours count. Profile privacy is set separately in Steam.</value></data>
+  <data name="Privacy_OnlineOnly" xml:space="preserve"><value>Steamphone shows you online without sending your game. Playtime is saved only on this phone.</value></data>
+  <data name="Privacy_LocalOnly" xml:space="preserve"><value>Monitoring and history without a Steam connection. Live friends aren't available in this mode.</value></data>
+  <data name="Home_Account" xml:space="preserve"><value>Steam account</value></data>
+  <data name="Home_Connected" xml:space="preserve"><value>CONNECTED</value></data>
+  <data name="Home_Disconnected" xml:space="preserve"><value>DISCONNECTED</value></data>
+  <data name="Home_OpenSettings" xml:space="preserve"><value>Open settings</value></data>
+  <data name="Home_OpenSettings2" xml:space="preserve"><value>Open Settings</value></data>
+  <data name="Home_Title" xml:space="preserve"><value>Your activity</value></data>
+  <data name="Home_Subtitle" xml:space="preserve"><value>Your game and status on Steam.</value></data>
+  <data name="Home_Now" xml:space="preserve"><value>NOW ON THIS PHONE</value></data>
+  <data name="Home_NoGame" xml:space="preserve"><value>No mapped game open</value></data>
+  <data name="Home_AndroidApp" xml:space="preserve"><value>Android app: {0}</value></data>
+  <data name="Home_Start" xml:space="preserve"><value>Start monitoring</value></data>
+  <data name="Home_Stop" xml:space="preserve"><value>Stop monitoring</value></data>
+  <data name="Home_SignIn" xml:space="preserve"><value>Sign in to Steam</value></data>
+  <data name="Home_UsageTitle" xml:space="preserve"><value>Allow game detection</value></data>
+  <data name="Home_UsageText" xml:space="preserve"><value>Turn on usage access so Steamphone can see which app is open.</value></data>
+  <data name="Home_Visibility" xml:space="preserve"><value>Visibility</value></data>
+  <data name="Home_AutoSave" xml:space="preserve"><value>Saves automatically</value></data>
+  <data name="Home_PublicText" xml:space="preserve"><value>Friends see what you play.</value></data>
+  <data name="Home_InvisibleText" xml:space="preserve"><value>See friends while you appear offline.</value></data>
+  <data name="Home_OnlineOnlyText" xml:space="preserve"><value>You're online, with your game hidden.</value></data>
+  <data name="Home_LocalOnlyText" xml:space="preserve"><value>History on this phone, without Steam.</value></data>
+  <data name="Home_AfterGame" xml:space="preserve"><value>After closing a game</value></data>
+  <data name="Home_SteamStatus" xml:space="preserve"><value>Steam status</value></data>
+  <data name="Home_SteamStatusDescription" xml:space="preserve"><value>Steam status after closing a game</value></data>
+  <data name="Home_ModeNote" xml:space="preserve"><value>This applies to Steamphone. Games on your PC follow Steam's own settings.</value></data>
+  <data name="Home_ModeNotSaved" xml:space="preserve"><value>The mode wasn't saved: {0}</value></data>
+  <data name="Home_OnPhone" xml:space="preserve"><value>On this phone</value></data>
+  <data name="Home_Mappings_one" xml:space="preserve"><value>mapped app</value></data>
+  <data name="Home_Mappings_few" xml:space="preserve"><value>mapped apps</value></data>
+  <data name="Home_Mappings_other" xml:space="preserve"><value>mapped apps</value></data>
+  <data name="Home_TimeRecorded" xml:space="preserve"><value>recorded playtime</value></data>
+  <data name="Home_SeeFriends" xml:space="preserve"><value>See what friends are playing  →</value></data>
+  <data name="Login_PageTitle" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>Sign in to Steam</value></data>
+  <data name="Login_Subtitle" xml:space="preserve"><value>Your friends and game activity, on your phone.</value></data>
+  <data name="Login_Account" xml:space="preserve"><value>Your Steam account</value></data>
+  <data name="Login_Username" xml:space="preserve"><value>Steam account name</value></data>
+  <data name="Login_UsernameHint" xml:space="preserve"><value>Account name</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Login_PasswordHint" xml:space="preserve"><value>Steam password</value></data>
+  <data name="Login_UseCode" xml:space="preserve"><value>Use a Steam Guard code</value></data>
+  <data name="Login_UseCodeDescription" xml:space="preserve"><value>Use a Steam Guard code instead of approving on your phone</value></data>
+  <data name="Login_SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Login_Resume" xml:space="preserve"><value>Continue saved session</value></data>
+  <data name="Login_Cancel" xml:space="preserve"><value>Cancel sign-in</value></data>
+  <data name="Login_Code" xml:space="preserve"><value>Steam Guard code</value></data>
+  <data name="Login_CheckCode" xml:space="preserve"><value>Check code</value></data>
+  <data name="Login_SetUpFirst" xml:space="preserve"><value>Set up apps first</value></data>
+  <data name="Login_Private" xml:space="preserve"><value>Connects directly to Steam. Your account stays on this phone.</value></data>
+  <data name="Login_PasswordNote" xml:space="preserve"><value>Your password isn't saved. Android Keystore protects your session on this phone.</value></data>
+  <data name="Login_Independent" xml:space="preserve"><value>Independent project. Not affiliated with Valve.</value></data>
+  <data name="Login_Unknown" xml:space="preserve"><value>Steam couldn't sign you in. Try again later.</value></data>
+  <data name="Login_WrongPassword" xml:space="preserve"><value>The account name or password is wrong. Check both before trying again.</value></data>
+  <data name="Login_RateLimited" xml:space="preserve"><value>Too many sign-in attempts. Wait a while before trying again, because more attempts can extend the limit.</value></data>
+  <data name="Login_GuardCodeRejected" xml:space="preserve"><value>That Steam Guard code is wrong. Try again with a new code.</value></data>
+  <data name="Login_GuardExpired" xml:space="preserve"><value>The Steam Guard request expired or was declined. Sign in again.</value></data>
+  <data name="Login_TimedOut" xml:space="preserve"><value>Sign-in took too long. Try again.</value></data>
+  <data name="Login_NoInternet" xml:space="preserve"><value>No internet connection. Connect to the internet and try again.</value></data>
+  <data name="Login_SteamUnreachable" xml:space="preserve"><value>Couldn't reach Steam. Check your connection and try again.</value></data>
+  <data name="Login_AccountRestricted" xml:space="preserve"><value>Steam has restricted this account. Check it on the Steam website.</value></data>
+  <data name="Login_Refused" xml:space="preserve"><value>Steam refused the sign-in. Check your account on the Steam website.</value></data>
+  <data name="Login_Cancelled" xml:space="preserve"><value>Sign-in cancelled.</value></data>
+  <data name="Guard_DeviceCode" xml:space="preserve"><value>Enter the code from the Steam Guard app.</value></data>
+  <data name="Guard_DeviceCodeWrong" xml:space="preserve"><value>That code is incorrect. Enter a new Steam Guard code.</value></data>
+  <data name="Guard_EmailCode" xml:space="preserve"><value>Enter the code sent to {0}.</value></data>
+  <data name="Guard_EmailCodeWrong" xml:space="preserve"><value>That code is incorrect. Check the email sent to {0}.</value></data>
+  <data name="Guard_ApproveOnPhone" xml:space="preserve"><value>Approve the sign-in in the Steam app on your phone.</value></data>
+  <data name="Mappings_Eyebrow" xml:space="preserve"><value>ANDROID → STEAM</value></data>
+  <data name="Mappings_Title" xml:space="preserve"><value>Your games</value></data>
+  <data name="Mappings_Subtitle" xml:space="preserve"><value>Choose which game to show when you open an app.</value></data>
+  <data name="Mappings_List" xml:space="preserve"><value>MAPPED APPS</value></data>
+  <data name="Mappings_EmptyTitle" xml:space="preserve"><value>Map your first game</value></data>
+  <data name="Mappings_EmptyText" xml:space="preserve"><value>Choose an installed app, then find its Steam game by name or enter the AppID.</value></data>
+  <data name="Mappings_Edit" xml:space="preserve"><value>Edit mapping</value></data>
+  <data name="Mappings_Note" xml:space="preserve"><value>You can change who sees your games on Home.</value></data>
+  <data name="Mappings_DeleteTitle" xml:space="preserve"><value>Delete this mapping?</value></data>
+  <data name="Mappings_DeleteText" xml:space="preserve"><value>{0}: the history on this phone is kept.</value></data>
+  <data name="Mapping_Disabled" xml:space="preserve"><value>Off</value></data>
+  <data name="Mapping_NotInstalled" xml:space="preserve"><value>Not installed</value></data>
+  <data name="Mapping_HiddenLabel" xml:space="preserve"><value>Hidden from Steam</value></data>
+  <data name="Mapping_Shared" xml:space="preserve"><value>Same Steam game as: {0}</value></data>
+  <data name="Editor_Title" xml:space="preserve"><value>Map an app</value></data>
+  <data name="Editor_ChooseApp" xml:space="preserve"><value>Choose an app from the list</value></data>
+  <data name="Editor_NotInstalled" xml:space="preserve"><value>{0} · not installed</value></data>
+  <data name="Editor_NotInstalledText" xml:space="preserve"><value>This app isn't installed. You can still change its game, hide it or turn the mapping off.</value></data>
+  <data name="Editor_AppIdHint" xml:space="preserve"><value>Steam AppID, e.g. 570</value></data>
+  <data name="Editor_EnterAppId" xml:space="preserve"><value>Find a game, or enter its AppID.</value></data>
+  <data name="Editor_GameNotFound" xml:space="preserve"><value>Game not found. Check the AppID or your connection.</value></data>
+  <data name="Editor_FindGame" xml:space="preserve"><value>Find a Steam game</value></data>
+  <data name="Editor_Enabled" xml:space="preserve"><value>Mapping on</value></data>
+  <data name="Editor_Hide" xml:space="preserve"><value>Hide this game from Steam</value></data>
+  <data name="Editor_HideText" xml:space="preserve"><value>Playtime is still recorded on this phone. Friends see your usual status. This never makes a more private mode less private.</value></data>
+  <data name="Editor_SearchApps" xml:space="preserve"><value>Search installed apps</value></data>
+  <data name="Editor_SystemApps" xml:space="preserve"><value>Include system apps</value></data>
+  <data name="Editor_NoApps" xml:space="preserve"><value>No apps found. Change the search or include system apps.</value></data>
+  <data name="Editor_Save" xml:space="preserve"><value>Save mapping</value></data>
+  <data name="Picker_Title" xml:space="preserve"><value>Find a Steam game</value></data>
+  <data name="Picker_Store" xml:space="preserve"><value>Steam store</value></data>
+  <data name="Picker_Library" xml:space="preserve"><value>My library</value></data>
+  <data name="Picker_Search" xml:space="preserve"><value>Game name</value></data>
+  <data name="Picker_Start" xml:space="preserve"><value>Type at least two characters of the game's name.</value></data>
+  <data name="Picker_Searching" xml:space="preserve"><value>Searching…</value></data>
+  <data name="Picker_NoResults" xml:space="preserve"><value>No games found. Try another name, or go back and enter the AppID.</value></data>
+  <data name="Picker_LibraryEmpty" xml:space="preserve"><value>Steam returned no games. The library may be empty or unavailable. Search the store instead.</value></data>
+  <data name="Picker_LibraryTimeout" xml:space="preserve"><value>Steam took too long to send your library. Try again or search the store.</value></data>
+  <data name="Picker_LocalOnly" xml:space="preserve"><value>Local only mode doesn't connect to Steam. Enter the AppID, or choose another mode on Home.</value></data>
+  <data name="Picker_RateLimited" xml:space="preserve"><value>Steam is limiting searches. Wait a minute, or go back and enter the AppID.</value></data>
+  <data name="Picker_Offline" xml:space="preserve"><value>Couldn't reach the Steam store. Check your internet connection.</value></data>
+  <data name="Picker_Failed" xml:space="preserve"><value>The Steam store gave an unexpected answer. Try again, or go back and enter the AppID.</value></data>
+  <data name="Picker_Results_one" xml:space="preserve"><value>{0} game</value></data>
+  <data name="Picker_Results_few" xml:space="preserve"><value>{0} games</value></data>
+  <data name="Picker_Results_other" xml:space="preserve"><value>{0} games</value></data>
+  <data name="Friends_Eyebrow" xml:space="preserve"><value>YOUR COMMUNITY</value></data>
+  <data name="Friends_Live" xml:space="preserve"><value>LIVE</value></data>
+  <data name="Friends_Offline" xml:space="preserve"><value>OFFLINE</value></data>
+  <data name="Friends_WordPlaying" xml:space="preserve"><value>playing</value></data>
+  <data name="Friends_WordOnline" xml:space="preserve"><value>online</value></data>
+  <data name="Friends_Word_one" xml:space="preserve"><value>friend</value></data>
+  <data name="Friends_Word_few" xml:space="preserve"><value>friends</value></data>
+  <data name="Friends_Word_other" xml:space="preserve"><value>friends</value></data>
+  <data name="Friends_Summary" xml:space="preserve"><value>{0} playing · {1} online · {2}</value></data>
+  <data name="Friends_Search" xml:space="preserve"><value>Search for a friend or game</value></data>
+  <data name="Friends_SearchDescription" xml:space="preserve"><value>Search friends by name or game</value></data>
+  <data name="Filter_All" xml:space="preserve"><value>All</value></data>
+  <data name="Filter_Playing" xml:space="preserve"><value>Playing</value></data>
+  <data name="Filter_Online" xml:space="preserve"><value>Online</value></data>
+  <data name="Filter_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Friends_SectionPlaying" xml:space="preserve"><value>PLAYING</value></data>
+  <data name="Friends_SectionOnline" xml:space="preserve"><value>ONLINE</value></data>
+  <data name="Friends_SectionOffline" xml:space="preserve"><value>OFFLINE</value></data>
+  <data name="Friends_Reload" xml:space="preserve"><value>Reload friends and missing details</value></data>
+  <data name="Friends_Connect" xml:space="preserve"><value>Connect to Steam</value></data>
+  <data name="Friends_ChangeMode" xml:space="preserve"><value>Change the mode on Home</value></data>
+  <data name="Friends_LocalOnly" xml:space="preserve"><value>Local only · Steam disconnected</value></data>
+  <data name="Friends_LoadingList" xml:space="preserve"><value>Loading your Steam friends…</value></data>
+  <data name="Friends_LoadingActivity" xml:space="preserve"><value>Loading activity · {0}/{1}</value></data>
+  <data name="Friends_Slow" xml:space="preserve"><value>Steam is responding slowly. Try again to load the missing details.</value></data>
+  <data name="Friends_Loaded" xml:space="preserve"><value>{0} · activity up to date</value></data>
+  <data name="Friends_OpenDescription" xml:space="preserve"><value>See activity and profile: {0}</value></data>
+  <data name="Friends_Store" xml:space="preserve"><value>Store ↗</value></data>
+  <data name="Friends_Library" xml:space="preserve"><value>My games ↗</value></data>
+  <data name="Friends_Profile" xml:space="preserve"><value>My profile ↗</value></data>
+  <data name="FriendsEmpty_LocalOnlyTitle" xml:space="preserve"><value>You're in Local only mode</value></data>
+  <data name="FriendsEmpty_LocalOnlyText" xml:space="preserve"><value>Choose another visibility mode on Home to see friends.</value></data>
+  <data name="FriendsEmpty_NotConnectedTitle" xml:space="preserve"><value>See what your friends are doing</value></data>
+  <data name="FriendsEmpty_NotConnectedText" xml:space="preserve"><value>Connect to Steam for live statuses, games and profiles.</value></data>
+  <data name="FriendsEmpty_SlowTitle" xml:space="preserve"><value>Steam is responding slowly</value></data>
+  <data name="FriendsEmpty_SlowText" xml:space="preserve"><value>Load again or check your internet connection.</value></data>
+  <data name="FriendsEmpty_LoadingTitle" xml:space="preserve"><value>Loading friends…</value></data>
+  <data name="FriendsEmpty_LoadingText" xml:space="preserve"><value>The list appears when Steam sends the first details.</value></data>
+  <data name="FriendsEmpty_NoFriendsTitle" xml:space="preserve"><value>Your friends list is empty</value></data>
+  <data name="FriendsEmpty_NoFriendsText" xml:space="preserve"><value>Friends you add on Steam will appear here.</value></data>
+  <data name="FriendsEmpty_NoMatchTitle" xml:space="preserve"><value>No friends found</value></data>
+  <data name="FriendsEmpty_NoMatchText" xml:space="preserve"><value>Try another name, game or filter.</value></data>
+  <data name="Profile_Eyebrow" xml:space="preserve"><value>STEAM PROFILE</value></data>
+  <data name="Profile_Close" xml:space="preserve"><value>Close friend's profile</value></data>
+  <data name="Profile_StoreGame" xml:space="preserve"><value>View game in the store ↗</value></data>
+  <data name="Profile_About" xml:space="preserve"><value>About this friend</value></data>
+  <data name="Profile_MemberSince" xml:space="preserve"><value>On Steam since {0}</value></data>
+  <data name="Profile_Unavailable" xml:space="preserve"><value>Profile details aren't available. You can open the profile on Steam.</value></data>
+  <data name="Profile_NoDetails" xml:space="preserve"><value>This friend hasn't shared any other profile details.</value></data>
+  <data name="Profile_Failed" xml:space="preserve"><value>The profile couldn't be loaded. Try again.</value></data>
+  <data name="Profile_Reload" xml:space="preserve"><value>Reload details</value></data>
+  <data name="Profile_Open" xml:space="preserve"><value>Open Steam profile ↗</value></data>
+  <data name="Stats_Eyebrow" xml:space="preserve"><value>HISTORY ON THIS PHONE</value></data>
+  <data name="Stats_Title" xml:space="preserve"><value>Playtime</value></data>
+  <data name="Stats_Reload" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Stats_Games" xml:space="preserve"><value>Games</value></data>
+  <data name="Stats_Days" xml:space="preserve"><value>Days</value></data>
+  <data name="Stats_Weeks" xml:space="preserve"><value>Weeks</value></data>
+  <data name="Stats_Total" xml:space="preserve"><value>TOTAL RECORDED</value></data>
+  <data name="Stats_GameCount" xml:space="preserve"><value>Games in history</value></data>
+  <data name="Stats_EmptyTitle" xml:space="preserve"><value>No sessions recorded yet</value></data>
+  <data name="Stats_EmptyText" xml:space="preserve"><value>Map an app, start monitoring and play. Your playtime will appear here.</value></data>
+  <data name="Stats_Note" xml:space="preserve"><value>Playtime on this phone, in every visibility mode. Steam counts its own hours separately.</value></data>
+  <data name="Stats_Older" xml:space="preserve"><value>Earlier period</value></data>
+  <data name="Stats_Newer" xml:space="preserve"><value>Later period</value></data>
+  <data name="Stats_Selected" xml:space="preserve"><value>Selected</value></data>
+  <data name="Stats_NoSessions" xml:space="preserve"><value>No sessions in this period.</value></data>
+  <data name="Stats_Active" xml:space="preserve"><value>In progress</value></data>
+  <data name="Stats_PartOfSession" xml:space="preserve"><value>{0} here, out of {1}</value></data>
+  <data name="Stats_SplitNote" xml:space="preserve"><value>Uses this phone's time zone, with weeks starting on Monday. If a session crosses midnight, its playtime is split in proportion to the time on each day.</value></data>
+  <data name="Stats_DeleteTitle" xml:space="preserve"><value>Delete this session?</value></data>
+  <data name="Stats_DeleteText" xml:space="preserve"><value>{0} · {1} · {2}. This can't be undone. Importing a backup on this phone won't bring it back.</value></data>
+  <data name="Stats_DeleteDescription" xml:space="preserve"><value>Delete session: {0}, {1}</value></data>
+  <data name="Settings_Subtitle" xml:space="preserve"><value>Appearance, connection and your data.</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>Appearance and monitoring</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_Detection" xml:space="preserve"><value>Check for games every</value></data>
+  <data name="Settings_DetectionText" xml:space="preserve"><value>2 seconds reacts quickly. 5–10 seconds makes fewer checks.</value></data>
+  <data name="Settings_FriendsText" xml:space="preserve"><value>Friend details load only while the Friends tab is open. For no Steam traffic, choose Local only on Home.</value></data>
+  <data name="Settings_ExitDelay" xml:space="preserve"><value>Keep a closed game on Steam for</value></data>
+  <data name="Settings_ExitDelayOff" xml:space="preserve"><value>Off</value></data>
+  <data name="Settings_ExitDelayText" xml:space="preserve"><value>Lets you reply to a message without ending your game on Steam. Steam may count this extra time, but Steamphone doesn't. It ends at once if you lock the phone, stop monitoring, change visibility or turn off the mapping.</value></data>
+  <data name="Settings_KeepConnection" xml:space="preserve"><value>Stay connected while locked</value></data>
+  <data name="Settings_KeepConnectionText" xml:space="preserve"><value>Off by default to save battery. When on, it keeps the processor active and uses more power. Playtime always stops when the phone locks.</value></data>
+  <data name="Settings_AnnounceInvisible" xml:space="preserve"><value>Send my game while invisible</value></data>
+  <data name="Settings_AnnounceInvisibleText" xml:space="preserve"><value>Optional. Sends your game to Steam while you're invisible, so hours may count. Profile privacy is set separately in Steam.</value></data>
+  <data name="Settings_Reminder" xml:space="preserve"><value>Remind me after a restart</value></data>
+  <data name="Settings_ReminderText" xml:space="preserve"><value>If monitoring was on when the phone restarted, a notification lets you resume it. It never starts by itself.</value></data>
+  <data name="Settings_AlertNames" xml:space="preserve"><value>Show friends' names on the lock screen</value></data>
+  <data name="Settings_AlertNamesText" xml:space="preserve"><value>Off by default. Applies to friend alerts, which you turn on from each friend's profile in Friends.</value></data>
+  <data name="Settings_TileText" xml:space="preserve"><value>You can also start and stop monitoring from Quick Settings. Edit the Quick Settings panel and add the Steamphone tile.</value></data>
+  <data name="Settings_Save" xml:space="preserve"><value>Save preferences</value></data>
+  <data name="Settings_Saved" xml:space="preserve"><value>Your settings were saved.</value></data>
+  <data name="Settings_SavedNoNotifications" xml:space="preserve"><value>Your settings were saved, but the reminder can't appear while notifications are off.</value></data>
+  <data name="Settings_Permissions" xml:space="preserve"><value>Android permissions</value></data>
+  <data name="Settings_Usage" xml:space="preserve"><value>Usage access</value></data>
+  <data name="Settings_UsageGranted" xml:space="preserve"><value>Access allowed</value></data>
+  <data name="Settings_UsageNeeded" xml:space="preserve"><value>Needed to detect games</value></data>
+  <data name="Settings_UsageOpen" xml:space="preserve"><value>Open usage access  ↗</value></data>
+  <data name="Settings_Battery" xml:space="preserve"><value>Battery</value></data>
+  <data name="Settings_BatteryOptimized" xml:space="preserve"><value>Optimised · may interrupt the connection</value></data>
+  <data name="Settings_BatteryFree" xml:space="preserve"><value>Not restricted by battery optimisation</value></data>
+  <data name="Settings_BatteryOpen" xml:space="preserve"><value>Open battery optimisation  ↗</value></data>
+  <data name="Settings_BatteryText" xml:space="preserve"><value>Choose Steamphone in the Android list. Some phones also have an autostart setting.</value></data>
+  <data name="Settings_Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Settings_NotificationsAllowed" xml:space="preserve"><value>Notifications allowed</value></data>
+  <data name="Settings_NotificationsNeeded" xml:space="preserve"><value>Turn on notifications to see monitoring, reminders and alerts</value></data>
+  <data name="Settings_NotificationsOpen" xml:space="preserve"><value>Open notification settings  ↗</value></data>
+  <data name="Settings_Account" xml:space="preserve"><value>Steam account</value></data>
+  <data name="Settings_AccountText" xml:space="preserve"><value>Signing out removes the saved session and friend alerts. Mappings and history stay on this phone.</value></data>
+  <data name="Settings_Logout" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Logout_Title" xml:space="preserve"><value>Sign out?</value></data>
+  <data name="Logout_Text" xml:space="preserve"><value>Steamphone will ask Steam to cancel this phone's sign-in. You'll need your password and Steam Guard to sign in again.</value></data>
+  <data name="Logout_Confirm" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Logout_NotRevokedTitle" xml:space="preserve"><value>You're signed out on this phone</value></data>
+  <data name="Logout_NotRevokedText" xml:space="preserve"><value>Steam didn't confirm that the sign-in was cancelled. To finish, remove “Steamphone · Android” from your authorised devices on Steam.</value></data>
+  <data name="Logout_OpenDevices" xml:space="preserve"><value>Open Steam</value></data>
+  <data name="Backup_Title" xml:space="preserve"><value>Backup and transfer</value></data>
+  <data name="Backup_Text" xml:space="preserve"><value>Take your mappings, preferences and playtime history with you.</value></data>
+  <data name="Backup_Private" xml:space="preserve"><value>JSON file. Your password, Steam session and friend alerts aren't included.</value></data>
+  <data name="Backup_ExportButton" xml:space="preserve"><value>Export  ↗</value></data>
+  <data name="Backup_ImportButton" xml:space="preserve"><value>Import  ↙</value></data>
+  <data name="Backup_ExportText" xml:space="preserve"><value>When you export, Android lets you choose where to save the file.</value></data>
+  <data name="Backup_ExportCancelled" xml:space="preserve"><value>Export cancelled.</value></data>
+  <data name="Backup_ImportCancelled" xml:space="preserve"><value>Import cancelled.</value></data>
+  <data name="Backup_Saved" xml:space="preserve"><value>File saved: {0}</value></data>
+  <data name="Backup_Import" xml:space="preserve"><value>Import</value></data>
+  <data name="Backup_ImportTitle" xml:space="preserve"><value>Import this backup?</value></data>
+  <data name="Backup_ImportText" xml:space="preserve"><value>The file has {0} and {1}. Its mappings and preferences replace matching ones. Your history is kept, sessions aren't duplicated, and hidden games stay hidden.</value></data>
+  <data name="Backup_Imported" xml:space="preserve"><value>Import finished: {0} and {1}. Your Steam account wasn't changed.</value></data>
+  <data name="Backup_Skipped_one" xml:space="preserve"><value>{0} session you had deleted was skipped.</value></data>
+  <data name="Backup_Skipped_few" xml:space="preserve"><value>{0} sessions you had deleted were skipped.</value></data>
+  <data name="Backup_Skipped_other" xml:space="preserve"><value>{0} sessions you had deleted were skipped.</value></data>
+  <data name="Error_SelectApp" xml:space="preserve"><value>Choose an app from the list.</value></data>
+  <data name="Error_InvalidAppId" xml:space="preserve"><value>Enter a valid Steam AppID between 1 and 4294967295.</value></data>
+  <data name="Error_MappingExists" xml:space="preserve"><value>This app already has a mapping. Edit it in Mappings.</value></data>
+  <data name="Error_MappingAppChanged" xml:space="preserve"><value>Keep the same app when editing. Add a new mapping for another app.</value></data>
+  <data name="Error_InvalidSettings" xml:space="preserve"><value>A setting has an invalid value. Nothing was saved.</value></data>
+  <data name="Error_ActiveSession" xml:space="preserve"><value>This session is still in progress. You can delete it after you leave the game.</value></data>
+  <data name="Error_SessionConflict" xml:space="preserve"><value>A session ID in the file belongs to another game. Nothing was imported.</value></data>
+  <data name="Error_TotalTooLarge" xml:space="preserve"><value>The total playtime in the file is too large. Nothing was imported.</value></data>
+  <data name="Error_BackupTooLarge" xml:space="preserve"><value>The backup is larger than the 32 MB limit.</value></data>
+  <data name="Error_BackupEmpty" xml:space="preserve"><value>The backup file is empty.</value></data>
+  <data name="Error_BackupInvalid" xml:space="preserve"><value>This isn't a valid Steamphone backup, or it was made by a newer version.</value></data>
+  <data name="Error_BackupVersion" xml:space="preserve"><value>This version of Steamphone can't read this backup format.</value></data>
+  <data name="Error_BackupSettings" xml:space="preserve"><value>The preferences in the file are invalid.</value></data>
+  <data name="Error_BackupTooManyRows" xml:space="preserve"><value>The file has too many records or an invalid list.</value></data>
+  <data name="Error_BackupMapping" xml:space="preserve"><value>The file has an invalid mapping.</value></data>
+  <data name="Error_BackupDuplicateMappings" xml:space="preserve"><value>The file has duplicate mappings.</value></data>
+  <data name="Error_BackupSession" xml:space="preserve"><value>The file has invalid or duplicate sessions.</value></data>
+  <data name="Error_BackupGame" xml:space="preserve"><value>The file has an invalid app name, package or AppID.</value></data>
+  <data name="Error_CredentialsRequired" xml:space="preserve"><value>Enter your Steam account name and password.</value></data>
+  <data name="Error_LocalOnly" xml:space="preserve"><value>Local only mode doesn't connect to Steam. Choose another mode on Home.</value></data>
+  <data name="Error_ConnectionClosed" xml:space="preserve"><value>The Steam connection closed.</value></data>
+  <data name="Error_SessionUnavailable" xml:space="preserve"><value>The saved session is no longer available. Sign in again.</value></data>
+  <data name="Error_LibraryUnavailable" xml:space="preserve"><value>Your library isn't available. Connect to Steam on Home, or search the store.</value></data>
+  <data name="Error_ServiceNotStarted" xml:space="preserve"><value>Android didn't start monitoring. Reopen the app and try again.</value></data>
+  <data name="Error_ServiceStillStopping" xml:space="preserve"><value>Monitoring is still stopping. Try again in a few seconds.</value></data>
+  <data name="Error_FileNeedsOpenApp" xml:space="preserve"><value>Open the app to choose a file.</value></data>
+  <data name="Error_FilePickerOpen" xml:space="preserve"><value>A file picker is already open.</value></data>
+  <data name="Error_FileNotWritable" xml:space="preserve"><value>The file can't be saved there. Choose another location.</value></data>
+  <data name="Error_FileNotReadable" xml:space="preserve"><value>The selected file can't be read.</value></data>
+  <data name="Error_Cancelled" xml:space="preserve"><value>The action was cancelled.</value></data>
+  <data name="Error_Timeout" xml:space="preserve"><value>That took too long. Try again.</value></data>
+  <data name="Error_Network" xml:space="preserve"><value>Couldn't connect. Check your internet connection.</value></data>
+  <data name="Error_File" xml:space="preserve"><value>The file couldn't be read or saved.</value></data>
+  <data name="Error_Unexpected" xml:space="preserve"><value>Something went wrong ({0}). Try again.</value></data>
+</root>

@@ -7,6 +7,11 @@ public static class SteamPresence
 {
     // Private modes suppress game IDs by default, including during login or reconnect.
     // Invisible can explicitly opt into game announcements; Steam-side hours are never promised.
+    // A hidden game behaves as if no game were open, so friends see the normal idle status. Hiding can only remove
+    // information, so it never overrides a more private mode.
+    public static PresencePlan Resolve(PresenceRequest request) => Resolve(request.HideGame ? null : request.AppId,
+        request.IdleStatus, request.Visibility, request.AnnounceGameWhileInvisible);
+
     public static PresencePlan Resolve(uint? appId, BaseStatus idleStatus, VisibilityMode visibility,
         bool announceGameWhileInvisible = false) => visibility switch
     {
@@ -35,6 +40,13 @@ public static class SteamPresence
 }
 
 public sealed record PresencePlan(uint? AppId, EPersonaState Persona, bool Connect);
+
+public sealed record PresenceRequest(uint? AppId = null, BaseStatus IdleStatus = BaseStatus.Online,
+    VisibilityMode Visibility = VisibilityMode.Public, bool AnnounceGameWhileInvisible = false, bool HideGame = false)
+{
+    public static PresenceRequest For(AppMapping? game, AppSettings settings) => new(game is null ? null : (uint)game.SteamAppId,
+        settings.DefaultStatus, settings.Visibility, settings.AnnounceGameWhileInvisible, game?.HideOnSteam == true);
+}
 
 /// <summary>Serialized by SteamConnection. Caches only packets actually sent on this transport.</summary>
 public sealed class SteamPresenceWriter(Action<EPersonaState> setPersona, Action<uint?> setGame)

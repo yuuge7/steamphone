@@ -19,5 +19,19 @@ public sealed class AppNavigator(IServiceProvider services)
         await ((MappingEditorViewModel)page.BindingContext).InitializeAsync(mapping);
     }
 
+    public async Task PickGameAsync(Action<Core.SteamGame> picked)
+    {
+        var page = services.GetRequiredService<GamePickerPage>();
+        ((GamePickerViewModel)page.BindingContext).Picked = picked;
+        await Shell.Current.Navigation.PushAsync(page);
+    }
+
+    /// <summary>Loads every page again so that static text uses the new language.</summary>
+    public async Task ReloadSettingsAsync()
+    {
+        await ShowMainAsync();
+        await Shell.Current.GoToAsync("//settings");
+    }
+
     public Task CloseEditorAsync() => Shell.Current.Navigation.PopAsync();
 }

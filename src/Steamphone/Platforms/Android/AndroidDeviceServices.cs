@@ -14,8 +14,7 @@ namespace Steamphone.Platforms.Android;
 public sealed class AndroidDeviceServices : IDeviceServices
 {
     private readonly Context context = Application.Context;
-    private readonly ForegroundState foreground = new();
-    private long cursor;
+    private readonly ForegroundTimeline timeline = new();
     private readonly ScreenReceiver screenReceiver;
 
     public AndroidDeviceServices()
@@ -32,7 +31,8 @@ public sealed class AndroidDeviceServices : IDeviceServices
 
     public event Action? EnvironmentChanged;
     public bool HasInternet => Connectivity.Current.NetworkAccess == NetworkAccess.Internet;
-    public bool IsInteractive => ((PowerManager)context.GetSystemService(Context.PowerService)!).IsInteractive &&
+    public bool IsScreenOn => ((PowerManager)context.GetSystemService(Context.PowerService)!).IsInteractive;
+    public bool IsInteractive => IsScreenOn &&
         !((KeyguardManager)context.GetSystemService(Context.KeyguardService)!).IsKeyguardLocked;
 
     private sealed class ScreenReceiver(Action changed) : BroadcastReceiver
@@ -82,27 +82,36 @@ public sealed class AndroidDeviceServices : IDeviceServices
         return result.OrderBy(x => x.IsSystem).ThenBy(x => x.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToArray();
     }, cancellation);
 
+    public bool IsInstalled(string packageName)
+    {
+        try { return context.PackageManager!.GetApplicationInfo(packageName, 0) is not null; }
+        catch (PackageManager.NameNotFoundException) { return false; }
+    }
+
     public string? GetForegroundPackage()
     {
-        if (!HasUsageAccess) { foreground.Clear(); cursor = 0; return null; }
+        if (!HasUsageAccess) { timeline.Reset(); return null; }
         var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        // Incremental ordered events; a last-used UsageStats aggregate cannot reliably detect pause.
-        var start = cursor == 0 || now < cursor ? now - (long)TimeSpan.FromHours(24).TotalMilliseconds : cursor;
+        // Events show when an app pauses. The UsageStats last-used time cannot do that reliably.
         var usage = (UsageStatsManager)context.GetSystemService(Context.UsageStatsService)!;
-        using var events = usage.QueryEvents(start, now);
+        using var events = usage.QueryEvents(timeline.QueryStart(now), now);
+        if (events is null) return null;
+        var recent = new List<UsageEvent>();
         using var item = new UsageEvents.Event();
-        while (events?.HasNextEvent == true)
+        while (events.HasNextEvent)
         {
             events.GetNextEvent(item);
-            var type = (int)item.EventType;
-            if (type == 1 && item.PackageName is { } resumed) foreground.Resume(resumed, item.ClassName);
-            else if (type == 2 && item.PackageName is { } paused) foreground.Pause(paused, item.ClassName);
-            else if (type is 16 or 17 or 26) foreground.Clear(); // Screen off, keyguard shown, device shutdown.
+            UsageEventKind? kind = (int)item.EventType switch
+            {
+                1 => UsageEventKind.Resumed,
+                2 => UsageEventKind.Paused,
+                16 or 17 or 26 => UsageEventKind.Cleared, // Screen off, keyguard shown, device shutdown.
+                _ => null
+            };
+            if (kind is { } known) recent.Add(new(item.TimeStamp, known, item.PackageName, item.ClassName));
         }
-        cursor = now;
-        var power = (PowerManager)context.GetSystemService(Context.PowerService)!;
-        var keyguard = (KeyguardManager)context.GetSystemService(Context.KeyguardService)!;
-        return power.IsInteractive && !keyguard.IsKeyguardLocked ? foreground.PackageName : null;
+        var package = timeline.Process(now, recent);
+        return IsInteractive ? package : null;
     }
 
     private void Open(string action, global::Android.Net.Uri? data = null)
@@ -117,6 +126,7 @@ public sealed class AndroidDeviceServices : IDeviceServices
         try { Open(Settings.ActionUsageAccessSettings, global::Android.Net.Uri.Parse($"package:{context.PackageName}")); }
         catch (ActivityNotFoundException) { Open(Settings.ActionUsageAccessSettings); }
     }
+    public void CancelFriendAlerts() => AndroidNotifications.CancelFriendAlerts(context);
     public void OpenBatterySettings() => Open(Settings.ActionIgnoreBatteryOptimizationSettings);
     public void OpenNotificationSettings()
     {

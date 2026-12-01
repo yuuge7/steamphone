@@ -28,10 +28,25 @@ public static class MauiProgram
             handler.PlatformView.FindViewById(Resource.Id.search_plate)?.SetBackgroundColor(global::Android.Graphics.Color.Transparent);
             handler.PlatformView.SetBackgroundColor(global::Android.Graphics.Color.Transparent);
         });
-        builder.Services.AddSingleton(_ => new SteamImageCache(new HttpClient(), Path.Combine(FileSystem.CacheDirectory, "steam-social")));
+        builder.Services.AddSingleton(_ => new SteamImageCache(CreateHttpClient(), Path.Combine(FileSystem.CacheDirectory, "steam-social")));
         builder.Services.AddSingleton(_ => new AppDatabase(Path.Combine(FileSystem.AppDataDirectory, "steamphone.db3")));
-        builder.Services.AddSingleton(sp => new SteamGameCatalog(new HttpClient { MaxResponseContentBufferSize = 256 * 1024 },
+        builder.Services.AddSingleton(sp => new SteamGameCatalog(CreateHttpClient(256 * 1024),
             sp.GetRequiredService<AppDatabase>()));
+        builder.Services.AddSingleton(sp => new SteamGameSearch(CreateHttpClient(SteamGameSearch.MaximumResponseLength),
+            sp.GetRequiredService<AppDatabase>()));
+        builder.Services.AddSingleton(sp =>
+        {
+            var steam = sp.GetRequiredService<SteamConnection>();
+            var alerts = new FriendAlertService(sp.GetRequiredService<AppDatabase>(), sp.GetRequiredService<SteamGameCatalog>(),
+                () => steam.State.Phase == ConnectionPhase.Connected ? steam.AccountId : 0,
+                alert => AndroidNotifications.ShowFriendAlert(global::Android.App.Application.Context, alert));
+            steam.FriendStartedGame += friend => _ = Task.Run(async () =>
+            {
+                try { await alerts.HandleAsync(friend); }
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+            });
+            return alerts;
+        });
         builder.Services.AddSingleton<ICredentialStore, SecureCredentialStore>();
         builder.Services.AddSingleton<SteamGuardBroker>();
         builder.Services.AddSingleton(sp =>
@@ -59,6 +74,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<StatsViewModel>();
         builder.Services.AddSingleton<SettingsViewModel>();
         builder.Services.AddTransient<MappingEditorViewModel>();
+        builder.Services.AddTransient<GamePickerViewModel>();
         builder.Services.AddTransient<LoginPage>();
         builder.Services.AddTransient<DashboardPage>();
         builder.Services.AddTransient<FriendsPage>();
@@ -66,7 +82,15 @@ public static class MauiProgram
         builder.Services.AddTransient<StatsPage>();
         builder.Services.AddTransient<SettingsPage>();
         builder.Services.AddTransient<MappingEditorPage>();
+        builder.Services.AddTransient<GamePickerPage>();
         builder.Services.AddTransient<AppShell>();
         return builder.Build();
+    }
+
+    private static HttpClient CreateHttpClient(long? maximumBytes = null)
+    {
+        var client = new HttpClient(new NetworkErrorHandler(new Xamarin.Android.Net.AndroidMessageHandler()));
+        if (maximumBytes is { } limit) client.MaxResponseContentBufferSize = limit;
+        return client;
     }
 }

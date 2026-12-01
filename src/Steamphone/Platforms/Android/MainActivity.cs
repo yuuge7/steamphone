@@ -2,6 +2,9 @@ using Android.App;
 using Android.Content.PM;
 using Android.OS;
 using Android.Content;
+using Android.Service.QuickSettings;
+using Steamphone.Core;
+using Steamphone.Services;
 
 namespace Steamphone;
 
@@ -9,6 +12,8 @@ namespace Steamphone;
     LaunchMode = LaunchMode.SingleTop,
     ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation |
     ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
+// Long-pressing the Quick Settings tile opens the app.
+[IntentFilter([TileService.ActionQsTilePreferences], Categories = [Intent.CategoryDefault])]
 public class MainActivity : MauiAppCompatActivity
 {
     private const int BackupRequest = 17041;
@@ -16,6 +21,8 @@ public class MainActivity : MauiAppCompatActivity
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
+        // Android recreates the activity when the phone's language changes.
+        LanguageService.Apply();
         base.OnCreate(savedInstanceState);
         if (Microsoft.Maui.Controls.Application.Current is { } app) app.RequestedThemeChanged += OnThemeChanged;
         ApplySystemBars();
@@ -40,7 +47,7 @@ public class MainActivity : MauiAppCompatActivity
 
     public Task<global::Android.Net.Uri?> ChooseBackupDocumentAsync(Intent intent)
     {
-        if (pendingDocument is not null) throw new InvalidOperationException("Există deja un selector de fișiere deschis.");
+        if (pendingDocument is not null) throw new AppException(AppError.FilePickerOpen);
         var completion = new TaskCompletionSource<global::Android.Net.Uri?>(TaskCreationOptions.RunContinuationsAsynchronously);
         pendingDocument = completion;
         try

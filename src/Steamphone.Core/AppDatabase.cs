@@ -31,6 +31,8 @@ public sealed class AppDatabase
         await connection.CreateTableAsync<PlaytimeStats>();
         await connection.CreateTableAsync<AppSettings>();
         await connection.CreateTableAsync<SteamGameTitle>();
+        await connection.CreateTableAsync<DeletedSession>();
+        await connection.CreateTableAsync<FriendAlert>();
         await connection.ExecuteAsync("PRAGMA user_version = 1");
     }
 
@@ -59,9 +61,9 @@ public sealed class AppDatabase
     public async Task SaveMappingAsync(AppMapping mapping)
     {
         if (string.IsNullOrWhiteSpace(mapping.PackageName) || string.IsNullOrWhiteSpace(mapping.DisplayName))
-            throw new ArgumentException("Selectează o aplicație instalată.");
+            throw new AppException(AppError.SelectApp);
         if (mapping.SteamAppId is <= 0 or > uint.MaxValue)
-            throw new ArgumentException("Steam AppID trebuie să fie între 1 și 4294967295.");
+            throw new AppException(AppError.InvalidAppId);
         await initialize.Value;
         await connection.InsertOrReplaceAsync(mapping);
         NotifyConfigurationChanged();
@@ -104,10 +106,11 @@ public sealed class AppDatabase
     private async Task SaveSettingsCoreAsync(AppSettings settings)
     {
         if (!Enum.IsDefined(settings.Visibility) || !Enum.IsDefined(settings.DefaultStatus))
-            throw new ArgumentException("Mod de vizibilitate invalid.");
+            throw new AppException(AppError.InvalidSettings);
         await initialize.Value;
         settings.Id = 1;
         settings.PollSeconds = Math.Clamp(settings.PollSeconds, 1, 10);
+        if (!GameExitDelay.AllowedSeconds.Contains(settings.ExitDelaySeconds)) settings.ExitDelaySeconds = 0;
         await connection.InsertOrReplaceAsync(settings);
     }
 
@@ -115,6 +118,53 @@ public sealed class AppDatabase
     {
         await initialize.Value;
         await connection.InsertOrReplaceAsync(session);
+    }
+
+    /// <summary>Sessions that touch a UTC range, newest first. Reversed clocks count at their start.</summary>
+    public async Task<List<PlaytimeStats>> GetSessionsAsync(DateTime startUtc, DateTime endUtc)
+    {
+        await initialize.Value;
+        return await connection.QueryAsync<PlaytimeStats>("SELECT * FROM PlaytimeStats WHERE StartedUtcTicks < ? AND " +
+            "MAX(StartedUtcTicks, LastObservedUtcTicks) >= ? ORDER BY StartedUtcTicks DESC", endUtc.Ticks, startUtc.Ticks);
+    }
+
+    public async Task<DateTime?> GetFirstSessionUtcAsync()
+    {
+        await initialize.Value;
+        var first = await connection.Table<PlaytimeStats>().OrderBy(x => x.StartedUtcTicks).FirstOrDefaultAsync();
+        return first is null ? null : new DateTime(first.StartedUtcTicks, DateTimeKind.Utc);
+    }
+
+    /// <summary>Use PlaytimeTracker.DeleteSessionAsync instead, so the active session cannot be deleted.</summary>
+    internal async Task DeleteSessionAsync(string sessionId)
+    {
+        await initialize.Value;
+        await connection.RunInTransactionAsync(db =>
+        {
+            db.Delete<PlaytimeStats>(sessionId);
+            db.InsertOrReplace(new DeletedSession { SessionId = sessionId, DeletedUtcTicks = DateTime.UtcNow.Ticks });
+        });
+    }
+
+    public async Task<HashSet<ulong>> GetFriendAlertsAsync(ulong accountId)
+    {
+        await initialize.Value;
+        var account = (long)accountId;
+        return (await connection.Table<FriendAlert>().Where(x => x.AccountId == account).ToListAsync())
+            .Select(x => (ulong)x.FriendId).ToHashSet();
+    }
+    public async Task SetFriendAlertAsync(ulong accountId, ulong friendId, bool enabled)
+    {
+        await initialize.Value;
+        var id = FriendAlert.CreateId(accountId, friendId);
+        if (enabled) await connection.InsertOrReplaceAsync(new FriendAlert
+        { Id = id, AccountId = (long)accountId, FriendId = (long)friendId });
+        else await connection.DeleteAsync<FriendAlert>(id);
+    }
+    public async Task ClearFriendAlertsAsync()
+    {
+        await initialize.Value;
+        await connection.DeleteAllAsync<FriendAlert>();
     }
 
     // On process death, keep only time already checkpointed. Never count the downtime.
@@ -152,31 +202,40 @@ public sealed class AppDatabase
         {
             var settings = db.Find<AppSettings>(1) ?? new AppSettings();
             backup.Settings = new(settings.DefaultStatus, settings.Theme, settings.PollSeconds,
-                settings.Visibility, settings.KeepConnectionWhenLocked, settings.AnnounceGameWhileInvisible);
+                settings.Visibility, settings.KeepConnectionWhenLocked, settings.AnnounceGameWhileInvisible,
+                settings.ExitDelaySeconds == 0 ? null : settings.ExitDelaySeconds, settings.RemindAfterReboot ? true : null);
             backup.Mappings = db.Table<AppMapping>().ToList()
-                .Select(x => new BackupMapping(x.PackageName, x.DisplayName, x.SteamAppId, x.Enabled)).ToList();
+                .Select(x => new BackupMapping(x.PackageName, x.DisplayName, x.SteamAppId, x.Enabled, x.HideOnSteam)).ToList();
             backup.Sessions = db.Table<PlaytimeStats>().ToList().Select(x => new BackupSession(x.SessionId,
                 x.PackageName, x.DisplayName, x.SteamAppId, x.StartedUtcTicks, x.LastObservedUtcTicks, x.DurationTicks)).ToList();
         });
         return backup;
     }
 
-    /// <summary>All-or-nothing merge. Session IDs make repeat imports idempotent.</summary>
+    /// <summary>
+    /// All-or-nothing merge. Session IDs make repeat imports idempotent. Sessions deleted on this phone stay deleted,
+    /// and an import can hide a game from Steam but never reveal a hidden one.
+    /// </summary>
     public async Task<ImportSummary> ImportAsync(BackupFile backup)
     {
         BackupCodec.Validate(backup);
         await initialize.Value;
+        var skipped = 0;
         await connection.RunInTransactionAsync(db =>
         {
+            skipped = 0;
             foreach (var mapping in backup.Mappings)
                 db.InsertOrReplace(new AppMapping { PackageName = mapping.PackageName, DisplayName = mapping.DisplayName,
-                    SteamAppId = mapping.SteamAppId, Enabled = mapping.Enabled });
+                    SteamAppId = mapping.SteamAppId, Enabled = mapping.Enabled,
+                    HideOnSteam = mapping.HideOnSteam || db.Find<AppMapping>(mapping.PackageName)?.HideOnSteam == true });
+            var deleted = db.Table<DeletedSession>().ToList().Select(x => x.SessionId).ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var session in backup.Sessions)
             {
+                if (deleted.Contains(session.SessionId)) { skipped++; continue; }
                 var existing = db.Find<PlaytimeStats>(session.SessionId);
                 if (existing is not null && (existing.PackageName != session.PackageName || existing.SteamAppId != session.SteamAppId ||
                     existing.StartedUtcTicks != session.StartedUtcTicks))
-                    throw new InvalidDataException("Un ID de sesiune din fișier aparține altui joc. Importul a fost anulat integral.");
+                    throw new AppException(AppError.SessionConflict);
                 if (existing is not null && existing.DurationTicks >= session.DurationTicks) continue;
                 db.InsertOrReplace(new PlaytimeStats { SessionId = session.SessionId, PackageName = session.PackageName,
                     DisplayName = session.DisplayName, SteamAppId = session.SteamAppId, StartedUtcTicks = session.StartedUtcTicks,
@@ -184,14 +243,21 @@ public sealed class AppDatabase
             }
             // Check merged totals as well, before committing the transaction.
             try { _ = db.Table<PlaytimeStats>().ToList().Aggregate(0L, (sum, x) => checked(sum + x.DurationTicks)); }
-            catch (OverflowException ex) { throw new InvalidDataException("Durata cumulată este prea mare. Import anulat.", ex); }
-            db.InsertOrReplace(new AppSettings { DefaultStatus = backup.Settings.DefaultStatus,
-                Theme = backup.Settings.Theme, PollSeconds = backup.Settings.PollSeconds,
-                Visibility = backup.Settings.Visibility, KeepConnectionWhenLocked = backup.Settings.KeepConnectionWhenLocked,
-                AnnounceGameWhileInvisible = backup.Settings.AnnounceGameWhileInvisible });
+            catch (OverflowException ex) { throw new AppException(AppError.TotalTooLarge, ex); }
+            // Preferences that are missing from the file keep their value on this phone.
+            var settings = db.Find<AppSettings>(1) ?? new AppSettings();
+            settings.DefaultStatus = backup.Settings.DefaultStatus;
+            settings.Theme = backup.Settings.Theme;
+            settings.PollSeconds = backup.Settings.PollSeconds;
+            settings.Visibility = backup.Settings.Visibility;
+            settings.KeepConnectionWhenLocked = backup.Settings.KeepConnectionWhenLocked;
+            settings.AnnounceGameWhileInvisible = backup.Settings.AnnounceGameWhileInvisible;
+            settings.ExitDelaySeconds = backup.Settings.ExitDelaySeconds ?? settings.ExitDelaySeconds;
+            settings.RemindAfterReboot = backup.Settings.RemindAfterReboot ?? settings.RemindAfterReboot;
+            db.InsertOrReplace(settings);
         });
         NotifyConfigurationChanged();
-        return new ImportSummary(backup.Mappings.Count, backup.Sessions.Count);
+        return new ImportSummary(backup.Mappings.Count, backup.Sessions.Count - skipped, skipped);
     }
 
     public sealed class TotalRow

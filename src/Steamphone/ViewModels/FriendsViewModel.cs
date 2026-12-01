@@ -2,12 +2,16 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Steamphone.Core;
+using Steamphone.Core.Localization;
 using Steamphone.Services;
 
 namespace Steamphone.ViewModels;
 
+public enum FriendFilter { All, Playing, Online, Offline }
+
 public partial class FriendsViewModel(SteamConnection steam, AppDatabase database, IMonitoringController monitoring,
-    MonitorState monitor, AppNavigator navigator, ICredentialStore credentials, SteamImageCache images, SteamGameCatalog catalog) : BaseViewModel
+    MonitorState monitor, AppNavigator navigator, ICredentialStore credentials, SteamImageCache images, SteamGameCatalog catalog,
+    IDeviceServices device) : BaseViewModel
 {
     private int dirty;
     private bool active;
@@ -28,15 +32,15 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
     public ObservableCollection<FriendRowViewModel> Friends { get; } = [];
     private readonly Dictionary<ulong, SteamFriendProfile?> profiles = [];
     [ObservableProperty] private string search = "";
-    [ObservableProperty] private string filter = "Toți";
-    [ObservableProperty] private string connectionMessage = "Conectează Steam pentru lista live.";
+    [ObservableProperty] private FriendFilter filter;
+    [ObservableProperty] private string connectionMessage = "";
     [ObservableProperty] private bool isConnected;
     [ObservableProperty] private bool isLocalOnly;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CountsSummary))] private int playingCount;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CountsSummary))] private int onlineCount;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(CountsSummary))] private int friendCount;
-    [ObservableProperty] private string emptyTitle = "Prietenii tăi sunt pe Steam";
-    [ObservableProperty] private string emptyMessage = "Conectează contul și vezi cine este online.";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CountsSummary), nameof(FriendCountLabel))] private int friendCount;
+    [ObservableProperty] private string emptyTitle = "";
+    [ObservableProperty] private string emptyMessage = "";
     [ObservableProperty] private FriendRowViewModel? selectedFriend;
     [ObservableProperty] private bool profileLoading;
     [ObservableProperty] private string profileName = "";
@@ -44,6 +48,11 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
     [ObservableProperty] private string profileMemberSince = "";
     [ObservableProperty] private string profileMessage = "";
     [ObservableProperty] private string? gameArtwork;
+    [ObservableProperty] private bool alertEnabled;
+    [ObservableProperty] private bool alertReady;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasAlertMessage))] private string alertMessage = "";
+    private bool loadingAlert;
+    private HashSet<ulong> alerts = [];
     [ObservableProperty] private bool loadExpired;
     [ObservableProperty] private string loadMessage = "";
     [ObservableProperty] private double loadFraction;
@@ -56,8 +65,10 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
     public bool HasProfileLocation => ProfileLocation.Length > 0;
     public bool HasProfileMemberSince => ProfileMemberSince.Length > 0;
     public bool HasGameArtwork => GameArtwork is not null;
-    public string ConnectionBadge => IsConnected ? "LIVE" : "OFFLINE";
-    public string CountsSummary => $"{PlayingCount} în joc · {OnlineCount} online · {FriendCount} prieteni";
+    public bool HasAlertMessage => AlertMessage.Length > 0;
+    public string ConnectionBadge => Text[IsConnected ? "Friends_Live" : "Friends_Offline"];
+    public string FriendCountLabel => Text[$"Friends_Word_{Text.PluralForm(FriendCount)}"];
+    public string CountsSummary => Text.Format("Friends_Summary", PlayingCount, OnlineCount, Text.Count("Friends", FriendCount));
 
     public void Activate()
     {
@@ -108,11 +119,15 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
         if (active) RenderRoster();
     });
     partial void OnSearchChanged(string value) { firstVisible = 0; lastVisible = 9; RenderRoster(); }
-    partial void OnFilterChanged(string value) { firstVisible = 0; lastVisible = 9; RenderRoster(); }
+    partial void OnFilterChanged(FriendFilter value) { firstVisible = 0; lastVisible = 9; RenderRoster(); }
     partial void OnIsConnectedChanged(bool value)
     {
         OnPropertyChanged(nameof(ConnectionBadge));
-        if (value) StartLoadWindow();
+        if (value)
+        {
+            StartLoadWindow();
+            _ = LoadAlertsAsync();
+        }
         else
         {
             imageWindow?.Cancel();
@@ -129,17 +144,17 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
         if (!active) return;
         IsConnected = steam.State.Phase == ConnectionPhase.Connected;
         if (monitor.Snapshot.Running) IsLocalOnly = monitor.Snapshot.Visibility == VisibilityMode.LocalOnly;
-        ConnectionMessage = IsLocalOnly ? "Doar local · Steam deconectat" : IsConnected ? "Conectat la Steam · actualizări live" : steam.State.Message;
+        ConnectionMessage = IsLocalOnly ? Text["Friends_LocalOnly"] : Text.Steam(steam.State);
         var roster = IsConnected ? steam.GetFriendsSnapshot().Select(x => x.WithGameTitle(gameTitles)).ToArray()
             : Array.Empty<SteamFriend>();
-        PlayingCount = roster.Count(x => x.IsPlaying);
-        OnlineCount = roster.Count(x => x.IsOnline);
+        PlayingCount = roster.Count(x => x.Group == FriendGroup.Playing);
+        OnlineCount = roster.Count(x => x.Group == FriendGroup.Online);
         FriendCount = roster.Length;
         var loaded = steam.FriendsLoadedCount;
         LoadFraction = FriendCount == 0 ? 0 : Math.Clamp((double)loaded / FriendCount, 0, 1);
-        LoadMessage = IsWaiting ? FriendCount == 0 ? "Se încarcă lista Steam…" : $"Se încarcă activitatea · {loaded}/{FriendCount}"
-            : LoadExpired && (!steam.FriendsReady || loaded < FriendCount) ? "Steam răspunde lent. Reîncearcă pentru detaliile lipsă."
-            : IsConnected ? $"{FriendCount} prieteni · activitate actualizată" : ConnectionMessage;
+        LoadMessage = IsWaiting ? FriendCount == 0 ? Text["Friends_LoadingList"] : Text.Format("Friends_LoadingActivity", loaded, FriendCount)
+            : LoadExpired && (!steam.FriendsReady || loaded < FriendCount) ? Text["Friends_Slow"]
+            : IsConnected ? Text.Format("Friends_Loaded", Text.Count("Friends", FriendCount)) : ConnectionMessage;
         var ids = roster.Select(x => x.SteamId).ToHashSet();
         foreach (var id in rows.Keys.Where(x => !ids.Contains(x)).ToArray()) rows.Remove(id);
         if (SelectedFriend is { } selected && !ids.Contains(selected.Friend.SteamId)) CloseFriend();
@@ -154,25 +169,26 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
             else rows[friend.SteamId] = new(friend);
         }
         var query = Search.Trim();
-        var visible = roster.Where(x => (Filter != "În joc" || x.IsPlaying) && (Filter != "Online" || x.IsOnline) &&
-            (Filter != "Offline" || !x.IsOnline) && (query.Length == 0 ||
+        var visible = roster.Where(x => (Filter == FriendFilter.All || x.Group == Filter switch
+            {
+                FriendFilter.Playing => FriendGroup.Playing, FriendFilter.Online => FriendGroup.Online, _ => FriendGroup.Offline
+            }) && (query.Length == 0 ||
              x.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-             x.Activity.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+             Text.Activity(x).Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
              x.RichActivity.Contains(query, StringComparison.CurrentCultureIgnoreCase))).Select(x => rows[x.SteamId]).ToArray();
         string? previousSection = null;
         foreach (var row in visible)
         {
-            var section = row.Friend.IsPlaying ? "ÎN JOC" : row.Friend.IsOnline ? "ONLINE" : "OFFLINE";
+            var section = Text[$"Friends_Section{row.Friend.Group}"];
             row.Section = section != previousSection ? section : "";
+            row.HasAlert = alerts.Contains(row.Friend.SteamId);
             previousSection = section;
         }
         Friends.Synchronize(visible);
-        EmptyTitle = IsLocalOnly ? "Ești în modul Doar local" : !IsConnected ? "Aproape de prietenii tăi"
-            : !steam.FriendsReady ? LoadExpired ? "Steam răspunde mai greu" : "Se încarcă prietenii…" : roster.Length == 0 ? "Lista ta de prieteni este goală" : "Niciun prieten găsit";
-        EmptyMessage = IsLocalOnly ? "Alege alt mod de vizibilitate din Acasă pentru a vedea prietenii."
-            : !IsConnected ? "Conectează Steam pentru statusuri, jocuri și profiluri live."
-            : !steam.FriendsReady ? LoadExpired ? "Reîncearcă încărcarea sau verifică conexiunea la internet." : "Lista apare imediat ce Steam trimite primele date."
-            : roster.Length == 0 ? "Prietenii adăugați pe Steam vor apărea aici." : "Încearcă alt nume, joc sau filtru.";
+        var empty = IsLocalOnly ? "LocalOnly" : !IsConnected ? "NotConnected"
+            : !steam.FriendsReady ? LoadExpired ? "Slow" : "Loading" : roster.Length == 0 ? "NoFriends" : "NoMatch";
+        EmptyTitle = Text[$"FriendsEmpty_{empty}Title"];
+        EmptyMessage = Text[$"FriendsEmpty_{empty}Text"];
         OnPropertyChanged(nameof(ShowConnect));
         OnPropertyChanged(nameof(IsWaiting));
         OnPropertyChanged(nameof(CanRetryLoad));
@@ -286,7 +302,7 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
         await Task.WhenAll(visible.Select(x => x.LoadAvatarAsync(images, token)));
     }
 
-    [RelayCommand] private void SelectFilter(string value) => Filter = value;
+    [RelayCommand] private void SelectFilter(FriendFilter value) => Filter = value;
     [RelayCommand] private Task ConnectAsync() => PerformAsync(async () =>
     {
         if (steam.State.Phase == ConnectionPhase.NeedsLogin || await credentials.ReadAsync() is null)
@@ -309,7 +325,48 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
         detailLifetime = CancellationTokenSource.CreateLinkedTokenSource(viewLifetime.Token);
         var token = detailLifetime.Token;
         await Task.WhenAll(LoadProfileAsync(row.Friend.SteamId, token), LoadArtworkAsync(row.Friend, token),
-            row.LoadAvatarAsync(images, token));
+            row.LoadAvatarAsync(images, token), LoadAlertAsync(row.Friend.SteamId, token));
+    }
+    private async Task LoadAlertsAsync()
+    {
+        try
+        {
+            alerts = await database.GetFriendAlertsAsync(steam.AccountId);
+            MarkDirty();
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); } // The detail sheet reports its own errors.
+    }
+    private async Task LoadAlertAsync(ulong id, CancellationToken token)
+    {
+        try
+        {
+            var account = steam.AccountId;
+            var enabled = account != 0 && (await database.GetFriendAlertsAsync(account)).Contains(id);
+            if (token.IsCancellationRequested) return;
+            loadingAlert = true;
+            AlertEnabled = enabled;
+            loadingAlert = false;
+            AlertReady = account != 0;
+        }
+        catch (Exception ex) { if (!token.IsCancellationRequested) AlertMessage = Text.Error(ex); }
+    }
+    partial void OnAlertEnabledChanged(bool value)
+    {
+        if (!loadingAlert && AlertReady && SelectedFriend is { } row) _ = SaveAlertAsync(row.Friend.SteamId, value);
+    }
+    private async Task SaveAlertAsync(ulong id, bool value)
+    {
+        try
+        {
+            AlertMessage = "";
+            if (steam.AccountId is not (> 0 and var account)) return;
+            await database.SetFriendAlertAsync(account, id, value);
+            await LoadAlertsAsync();
+            if (!value) return;
+            if (OperatingSystem.IsAndroidVersionAtLeast(33)) await Permissions.RequestAsync<Permissions.PostNotifications>();
+            if (!device.NotificationsAllowed && SelectedFriend?.Friend.SteamId == id) AlertMessage = Text["Alert_NotificationsOff"];
+        }
+        catch (Exception ex) { AlertMessage = Text.Error(ex); }
     }
     private async Task LoadProfileAsync(ulong id, CancellationToken token)
     {
@@ -323,13 +380,13 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
             if (token.IsCancellationRequested) return;
             ProfileName = profile?.RealName ?? "";
             ProfileLocation = profile?.Location ?? "";
-            ProfileMemberSince = profile?.MemberSince ?? "";
-            ProfileMessage = profile is null ? "Detaliile profilului nu sunt disponibile. Poți deschide profilul în Steam."
+            ProfileMemberSince = profile?.CreatedUtc is { } created ? Text.Format("Profile_MemberSince", created.Year) : "";
+            ProfileMessage = profile is null ? Text["Profile_Unavailable"]
                 : ProfileName.Length + ProfileLocation.Length + ProfileMemberSince.Length == 0
-                    ? "Acest prieten nu a publicat alte detalii de profil." : "";
+                    ? Text["Profile_NoDetails"] : "";
         }
         catch (OperationCanceledException) { }
-        catch (Exception) { if (!token.IsCancellationRequested) ProfileMessage = "Profilul nu a putut fi încărcat. Poți încerca din nou."; }
+        catch (Exception) { if (!token.IsCancellationRequested) ProfileMessage = Text["Profile_Failed"]; }
         finally { if (!token.IsCancellationRequested) ProfileLoading = false; }
     }
     private async Task LoadArtworkAsync(SteamFriend friend, CancellationToken token)
@@ -347,6 +404,8 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
         detailLifetime?.Cancel();
         detailLifetime?.Dispose();
         detailLifetime = null;
+        AlertReady = false;
+        AlertMessage = "";
         SelectedFriend = null;
         GameArtwork = null;
         ProfileLoading = false;
@@ -375,13 +434,17 @@ public partial class FriendRowViewModel(SteamFriend friend) : ObservableObject
     [ObservableProperty] private SteamFriend friend = friend;
     [ObservableProperty] private string? avatar;
     [ObservableProperty] private string section = "";
+    [ObservableProperty] private bool hasAlert;
     private bool loading;
     private Task? avatarLoad;
     private string? attemptedHash;
     private DateTime retryAfter;
     public bool HasAvatar => Avatar is not null;
     public bool HasSection => Section.Length > 0;
-    public bool HasSecondaryActivity => Friend.SecondaryActivity.Length > 0;
+    public string Activity => AppText.Current.Activity(Friend);
+    public string SecondaryActivity => AppText.Current.SecondaryActivity(Friend, DateTime.UtcNow);
+    public string OpenDescription => AppText.Current.Format("Friends_OpenDescription", Friend.Name);
+    public bool HasSecondaryActivity => SecondaryActivity.Length > 0;
     public bool HasStoreGame => Friend.IsPlaying && Friend.AppId > 0;
     public bool CanLoadAvatar => !loading && !HasAvatar && Friend.AvatarHash is not null &&
         (attemptedHash != Friend.AvatarHash || DateTime.UtcNow >= retryAfter);
@@ -390,6 +453,9 @@ public partial class FriendRowViewModel(SteamFriend friend) : ObservableObject
         if (Friend == value) return;
         if (Friend.AvatarHash != value.AvatarHash) Avatar = null;
         Friend = value;
+        OnPropertyChanged(nameof(Activity));
+        OnPropertyChanged(nameof(SecondaryActivity));
+        OnPropertyChanged(nameof(OpenDescription));
         OnPropertyChanged(nameof(HasSecondaryActivity));
         OnPropertyChanged(nameof(HasStoreGame));
     }

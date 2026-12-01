@@ -26,7 +26,7 @@ public partial class LoginPage : ContentPage
                 await viewModel.ResumeCommand.ExecuteAsync(null);
             }
         }
-        catch (Exception ex) { viewModel.Error = ex.Message; }
+        catch (Exception ex) { viewModel.ShowError(ex); }
         finally { AutoResume = false; }
     }
 }

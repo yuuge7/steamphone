@@ -7,24 +7,34 @@ using SteamKit2.Internal;
 namespace Steamphone.Core;
 
 public enum ConnectionPhase { Disconnected, Connecting, Authenticating, Connected, NeedsLogin }
-public sealed record SteamState(ConnectionPhase Phase, string Message, string? Username = null, bool PlayingBlocked = false,
-    bool PlayingSessionPending = false)
+public enum SteamStatus
 {
+    Disconnected, Connecting, SigningIn, CheckingSession, PlayingElsewhere, Connected, ConnectionLost, RetryRequested,
+    SignInFailed, SignInNeeded, SessionExpired, SessionElsewhere, ClosedBySteam, ProtocolError
+}
+
+/// <param name="Detail">A technical name, such as a Steam result code. It is shown but never translated.</param>
+public sealed record SteamState(ConnectionPhase Phase, SteamStatus Status, string? Username = null, string? Detail = null)
+{
+    public bool PlayingBlocked => Status == SteamStatus.PlayingElsewhere;
+    public bool PlayingSessionPending => Status == SteamStatus.CheckingSession;
+
     // Null means Steam has not reported the session yet. It does not mean another device is playing.
     public static SteamState ForSession(string? username, bool? playingBlocked) => new(ConnectionPhase.Connected,
         playingBlocked switch
         {
-            null => "Conectat. Se verifică sesiunea de joc…",
-            true => "Un alt dispozitiv rulează un joc. Prezența este în așteptare.",
-            false => "Conectat la Steam"
-        }, username, playingBlocked == true, playingBlocked is null);
+            null => SteamStatus.CheckingSession,
+            true => SteamStatus.PlayingElsewhere,
+            false => SteamStatus.Connected
+        }, username);
 }
 
-public sealed class SteamConnection : IAsyncDisposable
+public sealed class SteamConnection : ISteamLink, IAsyncDisposable
 {
     private readonly SteamClient client;
     private readonly SteamUser user;
     private readonly SteamFriends friends;
+    private readonly SteamUnifiedMessages services;
     private readonly SteamPresenceWriter presence;
     private readonly CallbackManager callbacks;
     private readonly ICredentialStore credentials;
@@ -33,6 +43,8 @@ public sealed class SteamConnection : IAsyncDisposable
     private readonly object friendSync = new();
     private readonly Dictionary<ulong, SteamFriend> roster = [];
     private readonly FriendLoadProgress friendProgress = new();
+    private readonly EarlyPersonas earlyPersonas = new();
+    private readonly GameStartDetector gameStarts = new();
     private readonly SemaphoreSlim operation = new(1, 1);
     private readonly object sync = new();
     private readonly CancellationTokenSource lifetime = new();
@@ -42,27 +54,29 @@ public sealed class SteamConnection : IAsyncDisposable
     private TaskCompletionSource<bool>? disconnected;
     private TaskCompletionSource<EResult>? loggedOn;
     private CancellationTokenSource? activeLogin;
-    private SteamState state = new(ConnectionPhase.Disconnected, "Deconectat");
+    private SteamState state = new(ConnectionPhase.Disconnected, SteamStatus.Disconnected);
     private bool? playingBlocked; // Null until Steam reports the session; never announce a game before then.
     private volatile bool transportStarted;
-    private uint? desiredAppId;
-    private BaseStatus desiredStatus = BaseStatus.Online;
-    private VisibilityMode desiredVisibility;
-    private bool desiredInvisibleAnnouncement;
+    private PresenceRequest desired = new();
+    private IReadOnlyList<SteamGame>? ownedGames;
+    private bool stopRequested;
+    private bool offlinePersona;
     private bool friendsViewActive;
     private DateTime detailsRequestedUtc;
 
     public event Action<SteamState>? Changed;
     public event Action? FriendsChanged;
+    /// <summary>A live update showed that a friend started a game. Friends already playing on connection are excluded.</summary>
+    public event Action<SteamFriend>? FriendStartedGame;
+    public ulong AccountId => client.SteamID?.ConvertToUInt64() ?? 0;
     public bool FriendsReady { get; private set; }
     public int FriendsLoadedCount { get { lock (friendSync) return roster.Keys.Count(friendProgress.IsLoaded); } }
     public IReadOnlyList<SteamFriend> GetFriendsSnapshot()
     {
-        lock (friendSync) return roster.Values.OrderByDescending(x => x.IsPlaying)
-            .ThenByDescending(x => x.IsOnline).ThenBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+        lock (friendSync) return roster.Values.OrderBy(x => x.Group)
+            .ThenBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
     }
     public SteamState State { get { lock (sync) return state; } }
-    public bool CanReconnect => State.Phase != ConnectionPhase.NeedsLogin;
 
     public SteamConnection(ICredentialStore credentials, SteamGuardBroker guard, string installationId,
         Func<Task<AppSettings>>? loadSettings = null)
@@ -79,19 +93,24 @@ public sealed class SteamConnection : IAsyncDisposable
         client.AddHandler(new SteamRichPresenceHandler());
         user = client.GetHandler<SteamUser>()!;
         friends = client.GetHandler<SteamFriends>()!;
-        presence = new SteamPresenceWriter(friends.SetPersonaState, appId => client.Send(SteamPresence.GamesPlayed(appId)));
+        services = client.GetHandler<SteamUnifiedMessages>()!;
+        presence = new SteamPresenceWriter(SendPersonaState, appId => client.Send(SteamPresence.GamesPlayed(appId)));
         callbacks = new CallbackManager(client);
         subscriptions.Add(callbacks.Subscribe<SteamClient.ConnectedCallback>(_ => connected?.TrySetResult(true)));
         subscriptions.Add(callbacks.Subscribe<SteamClient.DisconnectedCallback>(_ =>
         {
-            lock (sync) { presence.Reset(); playingBlocked = null; transportStarted = false; }
-            lock (friendSync) { roster.Clear(); friendProgress.Clear(); FriendsReady = false; detailsRequestedUtc = default; }
+            lock (sync) { presence.Reset(); playingBlocked = null; transportStarted = false; ownedGames = null; }
+            lock (friendSync)
+            {
+                roster.Clear(); friendProgress.Clear(); earlyPersonas.Clear(); gameStarts.Reset();
+                FriendsReady = false; detailsRequestedUtc = default;
+            }
             FriendsChanged?.Invoke();
-            connected?.TrySetException(new IOException("Conexiunea Steam s-a închis."));
-            loggedOn?.TrySetException(new IOException("Conexiunea Steam s-a închis."));
+            connected?.TrySetException(new AppException(AppError.ConnectionClosed));
+            loggedOn?.TrySetException(new AppException(AppError.ConnectionClosed));
             disconnected?.TrySetResult(true);
             if (State.Phase != ConnectionPhase.NeedsLogin)
-                Publish(new(ConnectionPhase.Disconnected, "Conexiune pierdută. Se va reîncerca.", State.Username));
+                Publish(new(ConnectionPhase.Disconnected, SteamStatus.ConnectionLost, State.Username));
         }));
         subscriptions.Add(callbacks.Subscribe<SteamUser.LoggedOnCallback>(result => loggedOn?.TrySetResult(result.Result)));
         subscriptions.Add(callbacks.Subscribe<SteamFriends.FriendsListCallback>(value =>
@@ -103,6 +122,7 @@ public sealed class SteamConnection : IAsyncDisposable
                 for (var i = 0; i < friends.GetFriendCount(); i++) removed.Remove(friends.GetFriendByIndex(i).ConvertToUInt64());
                 foreach (var id in removed) roster.Remove(id);
                 friendProgress.Retain(roster.Keys.ToHashSet());
+                earlyPersonas.Clear();
                 FriendsReady = true;
                 // SteamKit sends the initial persona request before this callback. Do not duplicate it.
                 if (!value.Incremental) detailsRequestedUtc = DateTime.UtcNow;
@@ -112,6 +132,10 @@ public sealed class SteamConnection : IAsyncDisposable
         }));
         subscriptions.Add(callbacks.Subscribe<SteamFriends.PersonaStateCallback>(value =>
         {
+            SteamFriend? started = null;
+            // SteamKit 3.5 caches game fields only for GameDataBlob. Extra-info packets also carry them.
+            SteamFriend Merge(SteamFriend friend) => friend.MergePersona(value.StatusFlags, value.State, value.StateFlags,
+                value.LastLogOff, value.GameID.AppID, value.GameName);
             lock (friendSync)
             {
                 UpdateFriend(value.FriendID);
@@ -119,12 +143,20 @@ public sealed class SteamConnection : IAsyncDisposable
                 friendProgress.Receive(id, value.StatusFlags);
                 if (roster.TryGetValue(id, out var friend))
                 {
-                    // SteamKit 3.5 caches game fields only for GameDataBlob. Extra-info packets also carry them.
-                    roster[id] = friend.MergePersona(value.StatusFlags, value.State, value.StateFlags,
-                        value.LastLogOff, value.GameID.AppID, value.GameName);
+                    roster[id] = friend = Merge(friend);
+                    if (gameStarts.Observe(friend, value.StatusFlags)) started = friend;
                 }
+                // Steam has not sent the list yet, so this may still be a friend.
+                else if (!FriendsReady)
+                    earlyPersonas.Receive(id, waiting =>
+                    {
+                        var merged = Merge(waiting);
+                        gameStarts.Observe(merged, value.StatusFlags);
+                        return merged;
+                    });
             }
             FriendsChanged?.Invoke();
+            if (started is not null) FriendStartedGame?.Invoke(started);
         }));
         subscriptions.Add(callbacks.Subscribe<RichPresenceCallback>(value =>
         {
@@ -146,7 +178,7 @@ public sealed class SteamConnection : IAsyncDisposable
         {
             var needsLogin = IsPermanentFailure(result.Result) || result.Result is EResult.LoggedInElsewhere or EResult.LogonSessionReplaced;
             Publish(new(needsLogin ? ConnectionPhase.NeedsLogin : ConnectionPhase.Disconnected,
-                $"Steam a închis sesiunea: {result.Result}.", State.Username));
+                SteamStatus.ClosedBySteam, State.Username, result.Result.ToString()));
             client.Disconnect();
         }));
         subscriptions.Add(callbacks.Subscribe<SteamUser.PlayingSessionStateCallback>(result =>
@@ -170,17 +202,25 @@ public sealed class SteamConnection : IAsyncDisposable
                 catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { break; }
                 catch (Exception ex)
                 {
-                    Publish(new(ConnectionPhase.Disconnected, $"Eroare Steam: {ex.GetType().Name}", State.Username));
+                    Publish(new(ConnectionPhase.Disconnected, SteamStatus.ProtocolError, State.Username, ex.GetType().Name));
                     client.Disconnect();
                 }
             }
         });
     }
 
-    private void Publish(SteamState value)
+    internal void Publish(SteamState value)
     {
         lock (sync) state = value;
         Changed?.Invoke(value);
+    }
+
+    // While our status is Offline, Steam may stop sending updates about friends. The next ones are a new baseline.
+    private void SendPersonaState(EPersonaState value)
+    {
+        if (value == EPersonaState.Offline || offlinePersona) lock (friendSync) gameStarts.Reset();
+        offlinePersona = value == EPersonaState.Offline;
+        friends.SetPersonaState(value);
     }
 
     // Called only by the serialized callback pump. Presence and games come only from MergePersona:
@@ -189,7 +229,7 @@ public sealed class SteamConnection : IAsyncDisposable
     {
         if (friends.GetFriendRelationship(id) != EFriendRelationship.Friend) { roster.Remove(id.ConvertToUInt64()); return; }
         var key = id.ConvertToUInt64();
-        roster.TryGetValue(key, out var previous);
+        if (!roster.TryGetValue(key, out var previous)) previous = earlyPersonas.Take(key);
         var appId = previous?.AppId ?? 0;
         var name = friends.GetFriendPersonaName(id);
         roster[key] = new(key, string.IsNullOrWhiteSpace(name) ? "Prieten Steam" : name,
@@ -244,31 +284,88 @@ public sealed class SteamConnection : IAsyncDisposable
             profile.TimeCreated > DateTime.UnixEpoch ? profile.TimeCreated : null, profile.Headline ?? "");
     }
 
+    /// <summary>The signed-in account's games, kept in memory until the connection closes.</summary>
+    public async Task<IReadOnlyList<SteamGame>> GetOwnedGamesAsync(CancellationToken cancellation)
+    {
+        AsyncJob<SteamUnifiedMessages.ServiceMethodResponse<CPlayer_GetOwnedGames_Response>> request;
+        lock (sync)
+        {
+            if (ownedGames is not null) return ownedGames;
+            if (state.Phase != ConnectionPhase.Connected || desired.Visibility == VisibilityMode.LocalOnly || AccountId == 0)
+                throw new AppException(AppError.LibraryUnavailable);
+            request = services.CreateService<Player>().GetOwnedGames(new CPlayer_GetOwnedGames_Request
+            { steamid = AccountId, include_appinfo = true, include_played_free_games = true, language = "english" });
+        }
+        var response = await request.ToTask().WaitAsync(TimeSpan.FromSeconds(15), cancellation);
+        if (response.Result != EResult.OK) throw new AppException(AppError.LibraryUnavailable);
+        var games = response.Body.games.Where(x => x.appid > 0 && !string.IsNullOrWhiteSpace(x.name))
+            .Select(x => new SteamGame((uint)x.appid, x.name.Trim())).DistinctBy(x => x.AppId)
+            .OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+        // Do not keep the result if this connection closed while waiting.
+        lock (sync) if (state.Phase == ConnectionPhase.Connected) ownedGames = games;
+        return games;
+    }
+
+    /// <summary>
+    /// Asks Steam to cancel the saved sign-in. Needs an open connection, so call it before stopping monitoring.
+    /// Returns false when Steam did not confirm it; the caller still signs out locally.
+    /// </summary>
+    public async Task<bool> RevokeSessionAsync()
+    {
+        try
+        {
+            if (State.Phase != ConnectionPhase.Connected || await credentials.ReadAsync() is not { } account) return false;
+            var response = await services.CreateService<Authentication>().RevokeToken(new CAuthentication_Token_Revoke_Request
+            {
+                token = account.RefreshToken,
+                revoke_action = EAuthTokenRevokeAction.k_EAuthTokenRevokePermanent
+            }).ToTask().WaitAsync(TimeSpan.FromSeconds(5));
+            return response.Result == EResult.OK;
+        }
+        catch (Exception) { return false; }
+    }
+
+    /// <summary>Disconnects, deletes the saved sign-in and forgets the account name. Works offline.</summary>
+    public async Task SignOutAsync()
+    {
+        try { await DisconnectAsync(); }
+        finally
+        {
+            await operation.WaitAsync();
+            try
+            {
+                await credentials.ClearAsync();
+                Publish(new(ConnectionPhase.Disconnected, SteamStatus.Disconnected));
+            }
+            finally { operation.Release(); }
+        }
+    }
+
     private async Task LoadPresenceSettingsAsync()
     {
         if (loadSettings is null) return;
         var settings = await loadSettings();
         lock (sync)
         {
-            desiredStatus = settings.DefaultStatus; desiredVisibility = settings.Visibility;
-            desiredInvisibleAnnouncement = settings.AnnounceGameWhileInvisible;
+            desired = desired with { IdleStatus = settings.DefaultStatus, Visibility = settings.Visibility,
+                AnnounceGameWhileInvisible = settings.AnnounceGameWhileInvisible };
         }
     }
 
     public async Task LoginAsync(string username, string password, CancellationToken cancellation)
     {
         if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password))
-            throw new ArgumentException("Completează contul și parola Steam.");
+            throw new AppException(AppError.CredentialsRequired);
         await operation.WaitAsync(cancellation);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation, lifetime.Token);
         timeout.CancelAfter(TimeSpan.FromMinutes(4));
-        lock (sync) activeLogin = timeout;
+        lock (sync) { activeLogin = timeout; stopRequested = false; }
         guard.Begin(timeout.Token);
         try
         {
             await DisconnectCoreAsync();
             await ConnectCoreAsync(timeout.Token);
-            Publish(new(ConnectionPhase.Authenticating, "Autentificare Steam…", username.Trim()));
+            Publish(new(ConnectionPhase.Authenticating, SteamStatus.SigningIn, username.Trim()));
             var saved = await credentials.ReadAsync();
             var guardData = saved?.Username.Equals(username.Trim(), StringComparison.OrdinalIgnoreCase) == true ? saved.GuardData : null;
             var session = await client.Authentication.BeginAuthSessionViaCredentialsAsync(new AuthSessionDetails
@@ -285,11 +382,17 @@ public sealed class SteamConnection : IAsyncDisposable
             await LogOnCoreAsync(account, timeout.Token);
             await credentials.WriteAsync(account);
         }
-        catch
+        catch (Exception ex)
         {
+            bool cancelled;
+            lock (sync) cancelled = stopRequested || cancellation.IsCancellationRequested;
+            var failure = LoginException.Classify(ex, cancelled);
             await DisconnectCoreAsync();
-            Publish(new(ConnectionPhase.NeedsLogin, "Conectarea nu a reușit. Verifică datele și încearcă din nou."));
-            throw;
+            // Cancelling is the user's choice, so do not call it a failure.
+            Publish(new(ConnectionPhase.NeedsLogin,
+                failure == LoginFailure.Cancelled ? SteamStatus.SignInNeeded : SteamStatus.SignInFailed));
+            if (ex is AppException { Error: AppError.LocalOnly }) throw;
+            throw new LoginException(failure, ex);
         }
         finally { lock (sync) activeLogin = null; guard.Cancel(); operation.Release(); }
     }
@@ -302,10 +405,12 @@ public sealed class SteamConnection : IAsyncDisposable
         try
         {
             if (State.Phase == ConnectionPhase.Connected) return true;
+            // A login failed while this attempt was waiting. Keep its status; only the user can continue.
+            if (State.Phase == ConnectionPhase.NeedsLogin) return false;
             var account = await credentials.ReadAsync();
             if (account is null)
             {
-                Publish(new(ConnectionPhase.NeedsLogin, "Conectează-te la contul Steam."));
+                Publish(new(ConnectionPhase.NeedsLogin, SteamStatus.SignInNeeded));
                 return false;
             }
             await DisconnectCoreAsync();
@@ -317,14 +422,20 @@ public sealed class SteamConnection : IAsyncDisposable
         {
             await credentials.ClearAsync();
             await DisconnectCoreAsync();
-            Publish(new(ConnectionPhase.NeedsLogin, "Sesiunea a expirat. Autentifică-te din nou."));
+            Publish(new(ConnectionPhase.NeedsLogin, SteamStatus.SessionExpired));
             return false;
         }
         catch (SteamLogonException ex) when (ex.Result is EResult.LoggedInElsewhere or EResult.LogonSessionReplaced)
         {
             await DisconnectCoreAsync();
-            Publish(new(ConnectionPhase.NeedsLogin, "Steam folosește deja o altă sesiune. Repornește conectarea când este disponibilă."));
+            Publish(new(ConnectionPhase.NeedsLogin, SteamStatus.SessionElsewhere));
             return false;
+        }
+        catch (OperationCanceledException ex) when (!cancellation.IsCancellationRequested)
+        {
+            // This method's own time limit is a failure. It must not look like the caller cancelled.
+            await DisconnectCoreAsync();
+            throw new TimeoutException(ex.Message, ex);
         }
         catch
         {
@@ -338,9 +449,8 @@ public sealed class SteamConnection : IAsyncDisposable
     {
         await LoadPresenceSettingsAsync();
         lock (sync)
-            if (desiredVisibility == VisibilityMode.LocalOnly)
-                throw new InvalidOperationException("Modul Doar local nu se conectează la Steam. Alege alt mod din Acasă.");
-        Publish(new(ConnectionPhase.Connecting, "Conectare la rețeaua Steam…", State.Username));
+            if (desired.Visibility == VisibilityMode.LocalOnly) throw new AppException(AppError.LocalOnly);
+        Publish(new(ConnectionPhase.Connecting, SteamStatus.Connecting, State.Username));
         connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
         lock (sync) { transportStarted = true; playingBlocked = null; }
         client.Connect();
@@ -365,14 +475,9 @@ public sealed class SteamConnection : IAsyncDisposable
         ApplyPresence();
     }
 
-    public void SetPresence(uint? appId, BaseStatus status, VisibilityMode visibility = VisibilityMode.Public,
-        bool announceGameWhileInvisible = false)
+    public void SetPresence(PresenceRequest request)
     {
-        lock (sync)
-        {
-            desiredAppId = appId; desiredStatus = status; desiredVisibility = visibility;
-            desiredInvisibleAnnouncement = announceGameWhileInvisible;
-        }
+        lock (sync) desired = request;
         ApplyPresence();
     }
 
@@ -381,7 +486,7 @@ public sealed class SteamConnection : IAsyncDisposable
         lock (sync)
         {
             if (state.Phase != ConnectionPhase.Connected) return;
-            presence.Apply(SteamPresence.Resolve(desiredAppId, desiredStatus, desiredVisibility, desiredInvisibleAnnouncement), playingBlocked != false);
+            presence.Apply(SteamPresence.Resolve(desired), playingBlocked != false);
         }
     }
 
@@ -396,7 +501,11 @@ public sealed class SteamConnection : IAsyncDisposable
 
     public async Task DisconnectAsync()
     {
-        lock (sync) activeLogin?.Cancel();
+        lock (sync)
+        {
+            stopRequested = true;
+            activeLogin?.Cancel();
+        }
         guard.Cancel();
         await operation.WaitAsync();
         try
@@ -411,7 +520,7 @@ public sealed class SteamConnection : IAsyncDisposable
                 presence.Reset();
             }
             await DisconnectCoreAsync();
-            Publish(new(ConnectionPhase.Disconnected, "Deconectat", State.Username));
+            Publish(new(ConnectionPhase.Disconnected, SteamStatus.Disconnected, State.Username));
         }
         finally { operation.Release(); }
     }
@@ -419,7 +528,7 @@ public sealed class SteamConnection : IAsyncDisposable
     public void RetryConnection()
     {
         if (State.Phase == ConnectionPhase.NeedsLogin)
-            Publish(new(ConnectionPhase.Disconnected, "Reconectare solicitată", State.Username));
+            Publish(new(ConnectionPhase.Disconnected, SteamStatus.RetryRequested, State.Username));
     }
 
     private static bool IsPermanentFailure(EResult result) => result is EResult.InvalidPassword or EResult.AccessDenied
@@ -444,7 +553,7 @@ public sealed class SteamConnection : IAsyncDisposable
     }
 }
 
-public sealed class SteamLogonException(EResult result) : Exception($"Steam a refuzat logarea: {result}.")
+public sealed class SteamLogonException(EResult result) : Exception(result.ToString())
 {
     public EResult Result { get; } = result;
 }

@@ -4,21 +4,23 @@
 
 Steamphone is a native C# / .NET MAUI application that maps installed Android apps to Steam AppIDs. A user-started foreground service detects the active app, announces the mapped game through SteamKit2, and records playtime in a local SQLite database. It runs entirely on the device; there is no application backend or Steam Web API key to configure.
 
-The interface currently uses Romanian. Source code, build tooling, and this contributor guide use English.
+The interface is available in Romanian and English. It follows the phone's language: Romanian phones use Romanian, and all others use English. You can choose a language under **Settings**. Source code, build tooling, and this contributor guide use English.
 
 ## Features
 
 - Steam username/password authentication with Steam Guard codes or mobile approval.
 - Persistent login through Android-backed SecureStorage; passwords are never saved.
 - Installed-app selector with actual display names and icons, search, and optional system apps.
+- Game picker that searches the Steam store by name or your own library, with manual AppID entry as a fallback.
 - Editable app-to-AppID mappings and Online / Away / Busy / Snooze / Offline idle status.
 - Steam game titles in mappings and statistics, with a name preview while entering an AppID.
 - Independent Public, Invisible, Online with game hidden, and fully Local visibility modes.
-- A live friends hub with game activity, search, filters, profiles, and Steam store/library shortcuts.
-- Foreground service with a persistent notification, stop action, and reconnect backoff.
-- Local playtime history with crash recovery and conservative handling of suspended execution.
+- Per-game hiding and an optional delay before a closed game ends on Steam.
+- A live friends hub with game activity, search, filters, profiles, and Steam store/library shortcuts, plus optional alerts when chosen friends start a game.
+- Foreground service with a persistent notification, stop action, reconnect backoff, a Quick Settings tile, and an optional reminder after a reboot.
+- Local playtime history with day and week charts, a session list, session deletion, crash recovery, and conservative handling of suspended execution.
 - JSON backup import/export for mappings, preferences, and playtime history.
-- Light, Dark, and System themes with five navigation tabs and an explicit Steam presence preview.
+- Romanian and English interface, with Light, Dark, and System themes, five navigation tabs and an explicit Steam presence preview.
 - Event-driven reconnects, configuration caching, batched history writes, and optional screen-off connection continuity.
 - Signed ARM64 and x64 APKs, automatic GitHub releases, and commit-based changelogs.
 
@@ -27,19 +29,60 @@ The interface currently uses Romanian. Source code, build tooling, and this cont
 Open the repository's **Releases** page and download the **arm64** APK for most Android phones. Use **x64** for an x86_64 Android emulator. Android 8.0 / API 26 or newer is required. Releases include checksums and a build manifest.
 
 1. Install the APK and open Steamphone.
-2. Connect your Steam account. Enable **Prefer codul Steam Guard** before logging in if you prefer a code over approval in the Steam app.
+2. Connect your Steam account. Enable **Folosește codul Steam Guard** before logging in if you prefer a code over approval in the Steam app.
 3. Open **Setări → Deschide accesul la utilizare** and grant usage access to Steamphone.
 4. Allow notifications. For better background continuity, review the app's battery optimization settings and any manufacturer-specific autostart restrictions.
-5. Open **Mapări**, select an installed app, and enter the Steam AppID to announce.
+5. Open **Mapări** and select an installed app. Find its Steam game with **Caută un joc Steam**, or enter the AppID.
 6. Start monitoring from **Acasă**, then open the mapped app. Return to the launcher or another app to restore the selected idle status.
 
-In **Joc vizibil**, a mapped game uses Online while active. The selected idle status applies after leaving the game. Locking the screen stops local playtime accounting. The notification's **Oprește** action stops the service. Signing out removes the Steam session while retaining mappings and local history.
+In **Joc vizibil**, a mapped game uses Online while active. The selected idle status applies after leaving the game. Locking the screen stops local playtime accounting. The notification's **Oprește** action stops the service.
+
+Signing out asks Steam to cancel this phone's sign-in, then removes the saved session and friend alerts. Mappings and local history stay. Steam can only cancel the sign-in over an open connection. If it doesn't confirm, you are still signed out on the phone, and the app offers a link to Steam's authorized devices so you can remove **Steamphone · Android** there.
 
 Mappings and statistics show the actual Steam game title alongside the Android app name. Titles are looked up from the public Steam store, cached on the phone for seven days, and reused offline. The editor previews the title as you enter an AppID. Missing titles stay unavailable rather than showing a guessed name. Lookups need no Steam login or API key, stop when leaving the page, and use a five-second deadline. **Doar local** uses cached titles without making lookup requests. This derived cache does not change mapping IDs, recorded playtime, or backup format.
 
+### Finding a game
+
+**Caută un joc Steam** in the mapping editor has two sources:
+
+- **Magazin Steam** searches the public Steam store by name, without a login. It waits until you stop typing, cancels outdated searches, shows at most 25 games, and keeps results in memory for ten minutes. If Steam limits requests, new searches pause for one minute. Valve doesn't document this search, so the app reports unexpected answers as errors. You can always enter the AppID instead.
+- **Biblioteca mea** asks Steam for the signed-in account's games. The list stays in memory, is searched on the phone, and is never logged or backed up. Only the title of a game you pick is saved, in the same cache as other titles.
+
+**Doar local** sends no requests from either source. Two apps can use the same Steam game. The editor and the mappings list tell you when they do, and also show uninstalled apps and hidden games.
+
+### Hiding a game and the exit delay
+
+**Ascunde acest joc pe Steam**, in each mapping, never sends that game to Steam. Friends see your usual idle status, as if no game were open, and playtime is still recorded on the phone. If another game was showing, it is cleared before your status changes. Hiding can only add privacy. It never overrides **Invizibil**, **Doar online**, or **Doar local**.
+
+**Setări → Păstrează pe Steam jocul închis** is off by default. It keeps a closed game on Steam for 15 seconds to 2 minutes, so a quick reply to a message doesn't end it. The notification says that the game is still shown. Steam may count this time, but local playtime never does. The game ends at once when you lock the phone, stop monitoring, change visibility, or disable, hide, or change its mapping. Opening another mapped game replaces it immediately.
+
+### Quick Settings tile and reboot reminder
+
+Add the **Steamphone** tile in Android's Quick Settings editor to start or stop monitoring, even with the app closed. It shows the current visibility mode and matches the app and notification. A locked phone must be unlocked first, because the tile changes what friends see. If usage access or the Steam login is missing, a tap opens the app. **Doar local** needs no login.
+
+**Setări → Amintește-mi după repornire** is off by default. If monitoring was on when the phone restarted and you hadn't stopped it, a notification lets you resume with one tap. Monitoring never starts by itself. Android can deliver the reminder a minute or more after startup, and it can't appear while notifications are off.
+
+### Friend alerts
+
+Open a friend's details in **Prieteni** and turn on **Anunță-mă când începe un joc**. Alerts are off by default and set for each friend.
+
+- Only Steam's live updates count. Friends who are already playing when you connect or reconnect don't trigger an alert. This also means that a friend's first update after connecting never does.
+- Each friend can trigger one alert every ten minutes.
+- Alerts need monitoring to be connected to Steam. To get them while the phone is locked, also turn on **Conexiune cu ecranul blocat**, which uses more battery.
+- The lock screen doesn't show friend or game names unless you allow it in Settings. Android's own lock-screen settings also apply.
+- Choices belong to one Steam account, are never backed up, and are deleted on logout. **Doar local** sends no alerts.
+
+### Charts and sessions
+
+**Statistici** shows totals by game, the last seven days, or the last eight weeks. Use the arrows for earlier periods. Select a bar to see its exact time and sessions.
+
+Days use the phone's current time zone, including daylight saving changes, and weeks start on Monday. A session stores its total active time, not each active moment. If it crosses midnight, that time is split in proportion to how much of the session falls on each day. The parts always add up to the recorded total.
+
+Deleting a session asks for confirmation and can't be undone. You can't delete a session in progress. The phone remembers deleted sessions, so importing an older backup doesn't restore them. That record stays on the phone, so another phone would still import a deleted session from an older backup.
+
 ### Visibility and the friends hub
 
-Choose a mode under **Acasă → Cum te văd prietenii**. It saves automatically, applies during monitoring, and survives restarts and backup transfer.
+Choose a mode under **Acasă → Vizibilitate**. It saves automatically, applies during monitoring, and survives restarts and backup transfer.
 
 | Mode | Steamphone presence | Game announcements | Local history | Live friends |
 | --- | --- | --- | --- | --- |
@@ -50,38 +93,38 @@ Choose a mode under **Acasă → Cum te văd prietenii**. It saves automatically
 
 Private modes do not submit the mapped game's AppID by default, including on reconnect. Switching from an announced game to a mode that suppresses announcements clears that announcement before applying the new persona state, provided this client owns the playing session. Unannounced playtime is recorded only on the phone. Existing installations keep their previous public behavior until a different mode is selected.
 
-To preserve the option of Steam hours with an Invisible persona, enable **Setări → Preferințe → Anunță jocul când sunt invizibil** and save. This is off by default. When enabled, Invisible is applied before submitting the game ID, including after reconnect; Valve still decides whether hours are credited. The game is sent to Steam, and profile privacy remains separate. Online-only and Local modes always suppress the game, even with this preference enabled.
+To preserve the option of Steam hours with an Invisible persona, enable **Setări → Anunță jocul când sunt invizibil** and save. This is off by default. When enabled, Invisible is applied before submitting the game ID, including after reconnect; Valve still decides whether hours are credited. The game is sent to Steam, and profile privacy remains separate. Online-only and Local modes always suppress the game, even with this preference enabled.
 
 These controls apply to Steamphone's connection. Another Steam client, a game on your PC, and your Steam profile's game privacy settings remain independent. Invisible is a friends-list presentation state, not a promise that Valve receives no connection metadata. Use **Doar local** when no Steam connection is wanted.
 
-**Prieteni** shows your real friends grouped by playing, online, and offline. Search by name or game and use the All / Playing / Online / Offline filters. Rows include Steam avatars, game names, last-seen times, and mobile/browser/Big Picture/VR indicators when Steam supplies them. Tap a friend to open a native detail sheet with their game artwork, readable rich-presence status when available, public name/location, and Steam membership year. Private or missing data stays unavailable; Invisible friends remain offline. Profile, store, and library shortcuts open externally only when tapped. This is a native companion hub, not an injected overlay or a full chat client.
+**Prieteni** shows your real friends grouped by playing, online, and offline. Search by name or game and use the All / Playing / Online / Offline filters. As on Steam, each friend is in exactly one group, so the Online filter and count don't include friends who are in a game. Rows include Steam avatars, game names, last-seen times, and mobile/browser/Big Picture/VR indicators when Steam supplies them. Tap a friend to open a native detail sheet with their game artwork, readable rich-presence status when available, public name/location, and Steam membership year. Private or missing data stays unavailable; Invisible friends remain offline. Profile, store, and library shortcuts open externally only when tapped. This is a native companion hub, not an injected overlay or a full chat client.
 
 SteamKit's initial persona request includes names, presence, games, and last-seen data; opening Friends no longer duplicates that request. Replies to these requests omit live status and games, so only Steam's live updates can change them. When Steam sends a game ID without a name, Friends uses the cached Steam store title or looks it up while the tab is open. The roster appears progressively and updates existing rows without clearing the list. A progress indicator tracks received persona fields, with one automatic request for missing data after eight seconds. After 25 seconds, unavailable data gets a clear retry action instead of an indefinite spinner. Retry requests prioritize missing personas; ordinary entry refreshes remain limited to once every two minutes, with no polling loop. This bounds the initial loading state, not Steam's network response time or the availability of private profile fields.
 
 Avatars use Steam's smaller 64-pixel images, with visible rows first and the remaining roster warmed in small waves within the same 25-second visit budget. Downloads use at most four concurrent requests, a 512 KB per-image limit, a five-second network timeout, and a 16 MB disk cache with seven-day freshness. Fresh cache hits bypass the download queue; a network failure can fall back to a previously cached image. Profile and rich-presence requests run when a friend is selected, with profile results reused during that visit; game artwork loads only in the open detail sheet. Leaving Friends or backgrounding the app cancels downloads, closes the sheet, removes social observers, and clears image references. No additional background service or wake lock is used. The existing monitoring connection remains governed by your visibility and battery settings; no Steam Web API key is needed.
 
-The redesigned native interface shares bundled Barlow typography, a midnight/slate palette, accessible light and dark themes, compact activity rows, and a live presence panel across all seven screens. Fonts load locally and require no mobile data.
+The redesigned native interface shares bundled Barlow typography, a midnight/slate palette, accessible light and dark themes, compact activity rows, and a live presence panel across all screens. Fonts load locally and require no mobile data.
 
 ### Battery and data
 
-The configured 1–10 second interval applies with the phone unlocked. Screen and network broadcasts wake monitoring immediately; locked-screen fallback checks run at most every 30 seconds without scanning usage events. Configuration is reloaded only after an edit. Unchanged presence and notifications are not resent, and reconnect waits for connection events with exponential backoff up to two minutes. No connection attempts run while Android reports no Internet or Local mode is selected.
+The configured 1–10 second interval applies while the screen is on. On the lock screen, it only checks whether the phone has been unlocked and doesn't scan usage events. Screen and network broadcasts wake monitoring immediately. With the screen off, fallback checks run at most every 30 seconds. Because Android can publish usage events late, each scan also covers the previous ten seconds and replays them in time order. Configuration is reloaded only after an edit. Unchanged presence and notifications are not resent, and failed or timed-out connection attempts wait with exponential backoff up to two minutes. Home shows the delay. Settings and network changes, or your own retry, end it immediately. No connection attempts run while Android reports no Internet or Local mode is selected.
 
 History accumulates in memory and checkpoints every ten seconds, on app transitions, and on stop. Opening statistics or exporting a backup flushes the last observed time. Abrupt process termination may lose up to one checkpoint interval; suspended gaps over 30 seconds are still excluded.
 
-In **Setări → Preferințe**, **Păstrează conexiunea cu ecranul blocat** is off by default so Android can suspend the CPU. Turn it on to opt into a bounded, renewed wake lock while locked, Internet is available, and a Steam mode is selected. It uses more battery and does not override Doze or manufacturer restrictions. A 5–10 second detection interval further reduces active checks at the cost of slower game transitions.
+In **Setări**, **Conexiune cu ecranul blocat** is off by default so Android can suspend the CPU. Turn it on to opt into a bounded, renewed wake lock while locked, Internet is available, a Steam mode is selected, and Steam doesn't need a new login. It uses more battery and does not override Doze or manufacturer restrictions. A 5–10 second detection interval further reduces active checks at the cost of slower game transitions.
 
 ### Import and export
 
 Open **Setări → Backup și transfer**:
 
-- **Exportă un fișier** opens Android's Save As picker, initially at **Downloads**. Change the filename, folder, SD-card location, or document provider before saving.
-- **Importă un fișier** opens the Android file picker. After validation, the app shows the number of mappings and sessions before applying the backup.
+- **Exportă** opens Android's Save As picker, initially at **Downloads**. Change the filename, folder, SD-card location, or document provider before saving.
+- **Importă** opens the Android file picker. After validation, the app shows the number of mappings and sessions before applying the backup.
 
-A backup contains preferences, app mappings, and checkpointed playtime sessions. It **never contains** passwords, refresh tokens, Steam Guard data, the installation identity, or signing keys. Logging in on another phone remains a separate step.
+A backup contains preferences, app mappings, and checkpointed playtime sessions. It **never contains** passwords, refresh tokens, Steam Guard data, the installation identity, signing keys, friend alerts, or your Steam library. The language and lock-screen name choices also stay on the phone. Logging in on another phone remains a separate step.
 
-Imports merge history by session ID. Importing the same file repeatedly does not double playtime, and an older backup does not reduce an existing session's recorded duration. Matching package mappings and preferences take the imported values; unrelated mappings/history remain. Monitoring briefly stops during an import and restarts if it was previously running. Invalid files or conflicting session identities leave the database unchanged.
+Imports merge history by session ID. Importing the same file repeatedly does not double playtime, and an older backup does not reduce an existing session's recorded duration. Matching package mappings and preferences take the imported values; unrelated mappings/history remain. There are two exceptions: an import never reveals a game hidden on this phone, and it doesn't restore sessions deleted here. Monitoring briefly stops during an import and restarts if it was previously running. Invalid files or conflicting session identities leave the database unchanged.
 
-Backups are UTF-8 JSON with schema version 1, a 32 MB size limit, and at most 100,000 mappings or sessions. Visibility, Invisible game-announcement opt-in, and screen-off connection preferences are included. Older backups without these optional fields import with Public visibility, the opt-in disabled, and battery-friendly screen-off behavior; older app versions may reject backups containing the new fields. A valid empty template is available at [examples/steamphone-backup.json](examples/steamphone-backup.json). Files use Android's Storage Access Framework, so broad storage access is not required.
+Backups are UTF-8 JSON with schema version 1, a 32 MB size limit, and at most 100,000 mappings or sessions. Visibility, Invisible game-announcement opt-in, and screen-off connection preferences are included. Older backups without these optional fields import with Public visibility, the opt-in disabled, and battery-friendly screen-off behavior; older app versions may reject backups containing the new fields. Hidden games, the exit delay, and the reboot reminder are only written when used, so older app versions can still read backups without them. If a backup uses any of them, older versions that don't know them reject the whole file instead of showing a hidden game. If the exit delay or reminder is missing from a file, the phone keeps its own setting. A valid empty template is available at [examples/steamphone-backup.json](examples/steamphone-backup.json). Files use Android's Storage Access Framework, so broad storage access is not required.
 
 ## Development setup
 
@@ -119,6 +162,8 @@ If Windows reports insufficient permission to install workloads into the shared 
 dotnet test tests/Steamphone.Core.Tests/Steamphone.Core.Tests.csproj -c Release
 node --test scripts/release.test.cjs scripts/signing.test.cjs
 ```
+
+Display text is in `src/Steamphone.Core/Localization`: English in `Strings.resx` and Romanian in `Strings.ro.resx`. Add each key to both files. Counts need `_one`, `_few`, and `_other` forms. XAML uses `{l:T Key}`, and code uses `AppText`. The rest of Core returns states and error codes instead of text. Tests check that the two files match, that every key used exists, and that no Romanian text is left in the source.
 
 4. Build a contributor APK without access to the production key:
 

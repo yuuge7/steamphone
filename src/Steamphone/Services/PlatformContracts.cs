@@ -12,41 +12,23 @@ public interface IDeviceServices
     bool HasUsageAccess { get; }
     bool BatteryOptimized { get; }
     bool NotificationsAllowed { get; }
+    bool IsScreenOn { get; }
+    /// <summary>The screen is on and the phone is unlocked.</summary>
     bool IsInteractive { get; }
     bool HasInternet { get; }
     event Action? EnvironmentChanged;
     Task<IReadOnlyList<InstalledApp>> GetInstalledAppsAsync(CancellationToken cancellation);
+    bool IsInstalled(string packageName);
     string? GetForegroundPackage();
     void OpenUsageSettings();
     void OpenBatterySettings();
     void OpenNotificationSettings();
+    void CancelFriendAlerts();
 }
 
 public interface IMonitoringController
 {
-    Task StartAsync();
+    /// <param name="askForNotifications">Only true while the app is visible. Android does not show the request otherwise.</param>
+    Task StartAsync(bool askForNotifications = true);
     Task StopAsync();
-}
-
-public sealed record MonitorSnapshot(bool Running = false, string? CurrentApp = null,
-    string Message = "Monitorizarea este oprită", bool UsageAccess = false,
-    VisibilityMode Visibility = VisibilityMode.Public, bool KeepConnectionWhenLocked = false);
-
-public sealed class MonitorState
-{
-    private readonly object sync = new();
-    private MonitorSnapshot snapshot = new();
-    public MonitorSnapshot Snapshot { get { lock (sync) return snapshot; } }
-    public event Action<MonitorSnapshot>? Changed;
-    public void Update(Func<MonitorSnapshot, MonitorSnapshot> update)
-    {
-        MonitorSnapshot value;
-        lock (sync)
-        {
-            value = update(snapshot);
-            if (value == snapshot) return;
-            snapshot = value;
-        }
-        Changed?.Invoke(value);
-    }
 }

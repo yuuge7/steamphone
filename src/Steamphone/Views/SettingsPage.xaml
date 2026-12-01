@@ -2,83 +2,106 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Steamphone.ViewModels"
-             x:Class="Steamphone.Views.SettingsPage" x:DataType="vm:SettingsViewModel" Title="Setări">
+             xmlns:l="clr-namespace:Steamphone.Services"
+             x:Class="Steamphone.Views.SettingsPage" x:DataType="vm:SettingsViewModel" Title="{l:T Tab_Settings}">
   <ScrollView>
     <VerticalStackLayout Padding="24,20,24,32" Spacing="26" MaximumWidthRequest="720" HorizontalOptions="Fill">
       <VerticalStackLayout Spacing="5">
         <Label Text="STEAMPHONE" Style="{StaticResource Eyebrow}" />
-        <Label Text="Setări" Style="{StaticResource Title}" />
-        <Label Text="Aspect, conexiune și datele tale." Style="{StaticResource Subtitle}" />
+        <Label Text="{l:T Tab_Settings}" Style="{StaticResource Title}" />
+        <Label Text="{l:T Settings_Subtitle}" Style="{StaticResource Subtitle}" />
       </VerticalStackLayout>
       <VerticalStackLayout Spacing="14">
-        <Label Text="Aspect și monitorizare" Style="{StaticResource SectionTitle}" />
+        <Label Text="{l:T Settings_General}" Style="{StaticResource SectionTitle}" />
         <Border Style="{StaticResource Card}" Padding="18">
           <VerticalStackLayout Spacing="18">
             <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
-              <VerticalStackLayout Spacing="6"><Label Text="Temă" Style="{StaticResource Caption}" /><Border Style="{StaticResource Input}" Padding="8,0"><Picker Title="Temă" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" /></Border></VerticalStackLayout>
-              <VerticalStackLayout Grid.Column="1" Spacing="6"><Label Text="Detecție (secunde)" Style="{StaticResource Caption}" /><Border Style="{StaticResource Input}" Padding="8,0"><Picker Title="Interval" ItemsSource="{Binding Intervals}" SelectedItem="{Binding PollSeconds}" /></Border></VerticalStackLayout>
+              <VerticalStackLayout Spacing="6"><Label Text="{l:T Settings_Theme}" Style="{StaticResource Caption}" /><Border Style="{StaticResource Input}" Padding="8,0"><Picker Title="{l:T Settings_Theme}" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" SemanticProperties.Description="{l:T Settings_Theme}" /></Border></VerticalStackLayout>
+              <VerticalStackLayout Grid.Column="1" Spacing="6"><Label Text="{l:T Settings_Language}" Style="{StaticResource Caption}" /><Border Style="{StaticResource Input}" Padding="8,0"><Picker Title="{l:T Settings_Language}" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" SemanticProperties.Description="{l:T Settings_Language}" /></Border></VerticalStackLayout>
             </Grid>
-            <Label Text="2 secunde: reacție rapidă. 5–10 secunde: mai puține verificări." Style="{StaticResource Caption}" />
-            <Label Text="Prietenii se încarcă doar cât timp ai fila deschisă. Pentru zero trafic Steam, alege Doar local din Acasă." Style="{StaticResource Caption}" />
+            <VerticalStackLayout Spacing="6"><Label Text="{l:T Settings_Detection}" Style="{StaticResource Caption}" /><Border Style="{StaticResource Input}" Padding="8,0"><Picker Title="{l:T Settings_Detection}" ItemsSource="{Binding Intervals}" SelectedItem="{Binding Interval}" SemanticProperties.Description="{l:T Settings_Detection}" /></Border></VerticalStackLayout>
+            <Label Text="{l:T Settings_DetectionText}" Style="{StaticResource Caption}" />
+            <Label Text="{l:T Settings_FriendsText}" Style="{StaticResource Caption}" />
+            <BoxView Style="{StaticResource Divider}" />
+            <VerticalStackLayout Spacing="6"><Label Text="{l:T Settings_ExitDelay}" Style="{StaticResource Caption}" /><Border Style="{StaticResource Input}" Padding="8,0"><Picker Title="{l:T Settings_ExitDelay}" ItemsSource="{Binding ExitDelays}" SelectedItem="{Binding ExitDelay}" SemanticProperties.Description="{l:T Settings_ExitDelay}" /></Border></VerticalStackLayout>
+            <Label Text="{l:T Settings_ExitDelayText}" Style="{StaticResource Caption}" />
             <BoxView Style="{StaticResource Divider}" />
             <VerticalStackLayout Spacing="5">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <Label Text="Conexiune cu ecranul blocat" FontFamily="BarlowSemiBold" VerticalOptions="Center" />
-                <Switch Grid.Column="1" IsToggled="{Binding KeepConnectionWhenLocked}" SemanticProperties.Description="Menține conexiunea Steam cu ecranul blocat" />
+                <Label Text="{l:T Settings_KeepConnection}" FontFamily="BarlowSemiBold" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding KeepConnectionWhenLocked}" SemanticProperties.Description="{l:T Settings_KeepConnection}" />
               </Grid>
-              <Label Text="Oprit implicit, pentru baterie. Pornit, menține procesorul activ și consumă mai mult. Timpul de joc se oprește la blocarea ecranului." Style="{StaticResource Caption}" />
+              <Label Text="{l:T Settings_KeepConnectionText}" Style="{StaticResource Caption}" />
             </VerticalStackLayout>
             <BoxView Style="{StaticResource Divider}" />
             <VerticalStackLayout Spacing="5">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <Label Text="Anunță jocul când sunt invizibil" FontFamily="BarlowSemiBold" VerticalOptions="Center" />
-                <Switch Grid.Column="1" IsToggled="{Binding AnnounceGameWhileInvisible}" SemanticProperties.Description="Trimite jocul către Steam cu status Invizibil" />
+                <Label Text="{l:T Settings_AnnounceInvisible}" FontFamily="BarlowSemiBold" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding AnnounceGameWhileInvisible}" SemanticProperties.Description="{l:T Settings_AnnounceInvisible}" />
               </Grid>
-              <Label Text="Opțional. Trimite jocul către Steam cu status Invizibil și poate permite înregistrarea orelor. Confidențialitatea profilului se configurează separat în Steam." Style="{StaticResource Caption}" />
+              <Label Text="{l:T Settings_AnnounceInvisibleText}" Style="{StaticResource Caption}" />
             </VerticalStackLayout>
-            <Button Text="Salvează preferințele" Command="{Binding SaveCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+            <BoxView Style="{StaticResource Divider}" />
+            <VerticalStackLayout Spacing="5">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Label Text="{l:T Settings_Reminder}" FontFamily="BarlowSemiBold" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding RemindAfterReboot}" SemanticProperties.Description="{l:T Settings_Reminder}" />
+              </Grid>
+              <Label Text="{l:T Settings_ReminderText}" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+            <BoxView Style="{StaticResource Divider}" />
+            <VerticalStackLayout Spacing="5">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Label Text="{l:T Settings_AlertNames}" FontFamily="BarlowSemiBold" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding ShowAlertNamesOnLockScreen}" SemanticProperties.Description="{l:T Settings_AlertNames}" />
+              </Grid>
+              <Label Text="{l:T Settings_AlertNamesText}" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+            <BoxView Style="{StaticResource Divider}" />
+            <Label Text="{l:T Settings_TileText}" Style="{StaticResource Caption}" />
+            <Button Text="{l:T Settings_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
             <Label Text="{Binding SavedMessage}" Style="{StaticResource Caption}" TextColor="{AppThemeBinding Light=#3C765B, Dark=#79D4B3}" />
           </VerticalStackLayout>
         </Border>
       </VerticalStackLayout>
 
       <VerticalStackLayout Spacing="14">
-        <Label Text="Permisiuni Android" Style="{StaticResource SectionTitle}" />
+        <Label Text="{l:T Settings_Permissions}" Style="{StaticResource SectionTitle}" />
         <Border Style="{StaticResource Card}" Padding="18">
           <VerticalStackLayout Spacing="14">
             <VerticalStackLayout Spacing="5">
-              <Label Text="Acces la utilizare" FontFamily="BarlowSemiBold" FontSize="16" />
+              <Label Text="{l:T Settings_Usage}" FontFamily="BarlowSemiBold" FontSize="16" />
               <Label Text="{Binding UsageLabel}" Style="{StaticResource Caption}" />
-              <Button Text="Deschide accesul la utilizare  ↗" Command="{Binding UsageCommand}" Style="{StaticResource Secondary}" FontSize="13" />
+              <Button Text="{l:T Settings_UsageOpen}" Command="{Binding UsageCommand}" Style="{StaticResource Secondary}" FontSize="13" />
             </VerticalStackLayout>
             <BoxView Style="{StaticResource Divider}" />
             <VerticalStackLayout Spacing="5">
-              <Label Text="Baterie" FontFamily="BarlowSemiBold" FontSize="16" />
+              <Label Text="{l:T Settings_Battery}" FontFamily="BarlowSemiBold" FontSize="16" />
               <Label Text="{Binding BatteryLabel}" Style="{StaticResource Caption}" />
-              <Button Text="Deschide optimizarea bateriei  ↗" Command="{Binding BatteryCommand}" Style="{StaticResource Secondary}" FontSize="13" />
-              <Label Text="Alege Steamphone în lista Android. Unele telefoane au și o setare de pornire automată." Style="{StaticResource Caption}" FontSize="11" />
+              <Button Text="{l:T Settings_BatteryOpen}" Command="{Binding BatteryCommand}" Style="{StaticResource Secondary}" FontSize="13" />
+              <Label Text="{l:T Settings_BatteryText}" Style="{StaticResource Caption}" FontSize="11" />
             </VerticalStackLayout>
             <BoxView Style="{StaticResource Divider}" />
             <VerticalStackLayout Spacing="5">
-              <Label Text="Notificarea de monitorizare" FontFamily="BarlowSemiBold" FontSize="16" />
+              <Label Text="{l:T Settings_Notifications}" FontFamily="BarlowSemiBold" FontSize="16" />
               <Label Text="{Binding NotificationLabel}" Style="{StaticResource Caption}" />
-              <Button Text="Deschide setările notificărilor  ↗" Command="{Binding NotificationsCommand}" Style="{StaticResource Secondary}" FontSize="13" />
+              <Button Text="{l:T Settings_NotificationsOpen}" Command="{Binding NotificationsCommand}" Style="{StaticResource Secondary}" FontSize="13" />
             </VerticalStackLayout>
           </VerticalStackLayout>
         </Border>
       </VerticalStackLayout>
 
       <VerticalStackLayout Spacing="14">
-        <Label Text="Backup și transfer" Style="{StaticResource SectionTitle}" />
+        <Label Text="{l:T Backup_Title}" Style="{StaticResource SectionTitle}" />
         <Border Style="{StaticResource Card}" Padding="18">
           <VerticalStackLayout Spacing="14">
-            <Label Text="Ia cu tine aplicațiile asociate, preferințele și istoricul de joc." FontFamily="BarlowMedium" />
-            <Label Text="Fișier JSON. Parolele și sesiunea Steam rămân pe telefon." Style="{StaticResource Caption}" />
+            <Label Text="{l:T Backup_Text}" FontFamily="BarlowMedium" />
+            <Label Text="{l:T Backup_Private}" Style="{StaticResource Caption}" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-              <Button Text="Exportă  ↗" Command="{Binding ExportCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
-              <Button Grid.Column="1" Text="Importă  ↙" Command="{Binding ImportCommand}" Style="{StaticResource Secondary}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+              <Button Text="{l:T Backup_ExportButton}" Command="{Binding ExportCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+              <Button Grid.Column="1" Text="{l:T Backup_ImportButton}" Command="{Binding ImportCommand}" Style="{StaticResource Secondary}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
             </Grid>
-            <Label Text="La export, alege unde salvezi fișierul din selectorul Android." Style="{StaticResource Caption}" FontSize="11" />
+            <Label Text="{l:T Backup_ExportText}" Style="{StaticResource Caption}" FontSize="11" />
             <Label Text="{Binding BackupMessage}" Style="{StaticResource Subtitle}" />
             <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" />
           </VerticalStackLayout>
@@ -87,9 +110,9 @@
       <Label Style="{StaticResource Error}" />
       <BoxView Style="{StaticResource Divider}" />
       <VerticalStackLayout Spacing="14">
-        <Label Text="Cont Steam" Style="{StaticResource SectionTitle}" />
-        <Label Text="Deconectarea elimină sesiunea salvată. Asocierile și istoricul rămân pe telefon." Style="{StaticResource Caption}" />
-        <Button Text="Deconectează contul" Command="{Binding LogoutCommand}" Style="{StaticResource Secondary}" TextColor="{AppThemeBinding Light=#AD3044, Dark=#F3A1AA}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+        <Label Text="{l:T Settings_Account}" Style="{StaticResource SectionTitle}" />
+        <Label Text="{l:T Settings_AccountText}" Style="{StaticResource Caption}" />
+        <Button Text="{l:T Settings_Logout}" Command="{Binding LogoutCommand}" Style="{StaticResource Secondary}" TextColor="{AppThemeBinding Light=#AD3044, Dark=#F3A1AA}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
       </VerticalStackLayout>
       <Label Text="STEAMPHONE / ANDROID" Style="{StaticResource Eyebrow}" FontSize="10" HorizontalOptions="Center" Margin="0,12,0,0" />
     </VerticalStackLayout>

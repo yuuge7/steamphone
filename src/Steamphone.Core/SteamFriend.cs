@@ -2,29 +2,28 @@ using SteamKit2;
 
 namespace Steamphone.Core;
 
+/// <summary>Like Steam's friend list, each friend is in exactly one group. The values set the display order.</summary>
+public enum FriendGroup { Playing, Online, Offline }
+public enum FriendDevice { Unknown, Mobile, Web, Vr, BigPicture }
+
 public sealed record SteamFriend(ulong SteamId, string Name, EPersonaState State, uint AppId, string? GameName)
 {
+    public const EClientPersonaStateFlag GameFields = EClientPersonaStateFlag.GameExtraInfo | EClientPersonaStateFlag.GameDataBlob;
     public string? AvatarHash { get; init; }
     public DateTime? LastLogOffUtc { get; init; }
     public EPersonaStateFlag StateFlags { get; init; }
     public string RichActivity { get; init; } = "";
     public bool IsOnline => State is not (EPersonaState.Offline or EPersonaState.Invisible);
     public bool IsPlaying => IsOnline && (AppId > 0 || !string.IsNullOrWhiteSpace(GameName));
+    public FriendGroup Group => IsPlaying ? FriendGroup.Playing : IsOnline ? FriendGroup.Online : FriendGroup.Offline;
     public string Initial => string.IsNullOrWhiteSpace(Name) ? "?" : System.Globalization.StringInfo.GetNextTextElement(Name).ToUpperInvariant();
-    public string Activity => IsPlaying ? string.IsNullOrWhiteSpace(GameName) ? $"În joc · AppID {AppId}" : GameName : State switch
-    {
-        EPersonaState.Away => "Plecat", EPersonaState.Busy => "Ocupat", EPersonaState.Snooze => "Inactiv",
-        EPersonaState.Offline or EPersonaState.Invisible => "Offline", _ => "Online"
-    };
     public string ProfileUrl => $"https://steamcommunity.com/profiles/{SteamId}";
-    public string Device => !IsOnline ? "" : StateFlags.HasFlag(EPersonaStateFlag.ClientTypeMobile) ? "Pe mobil"
-        : StateFlags.HasFlag(EPersonaStateFlag.ClientTypeWeb) ? "În browser"
-        : StateFlags.HasFlag(EPersonaStateFlag.ClientTypeVR) ? "În VR"
-        : StateFlags.HasFlag(EPersonaStateFlag.ClientTypeTenfoot) ? "Big Picture" : "";
+    public FriendDevice Device => !IsOnline ? FriendDevice.Unknown
+        : StateFlags.HasFlag(EPersonaStateFlag.ClientTypeMobile) ? FriendDevice.Mobile
+        : StateFlags.HasFlag(EPersonaStateFlag.ClientTypeWeb) ? FriendDevice.Web
+        : StateFlags.HasFlag(EPersonaStateFlag.ClientTypeVR) ? FriendDevice.Vr
+        : StateFlags.HasFlag(EPersonaStateFlag.ClientTypeTenfoot) ? FriendDevice.BigPicture : FriendDevice.Unknown;
     public bool IsJoinable => IsPlaying && StateFlags.HasFlag(EPersonaStateFlag.InJoinableGame);
-    public string LastSeen => FormatLastSeen(LastLogOffUtc, DateTime.UtcNow);
-    public string SecondaryActivity => !IsOnline ? LastSeen : IsPlaying && RichActivity.Length > 0 ? RichActivity
-        : string.Join(" · ", new[] { Device, IsJoinable ? "Joc accesibil prietenilor" : "" }.Where(x => x.Length > 0));
 
     // Persona callbacks contain partial updates. A name-only packet must not erase last-seen/device data.
     public SteamFriend MergeDetails(EClientPersonaStateFlag fields, EPersonaStateFlag flags, DateTime lastLogOffUtc) => this with
@@ -53,21 +52,8 @@ public sealed record SteamFriend(ulong SteamId, string Name, EPersonaState State
         ? Convert.ToHexStringLower(hash) : null;
 
     public SteamFriend MergeGameDetails(EClientPersonaStateFlag fields, uint appId, string? gameName) =>
-        (fields & (EClientPersonaStateFlag.GameExtraInfo | EClientPersonaStateFlag.GameDataBlob)) == 0 ? this
+        (fields & GameFields) == 0 ? this
             : this with { AppId = appId, GameName = gameName, RichActivity = AppId == appId ? RichActivity : "" };
-
-    public static string FormatLastSeen(DateTime? lastSeen, DateTime nowUtc)
-    {
-        if (lastSeen is null || lastSeen <= DateTime.UnixEpoch || lastSeen > nowUtc) return "";
-        var elapsed = nowUtc - lastSeen.Value;
-        return elapsed.TotalMinutes < 1 ? "Ultima conectare: acum câteva clipe"
-            : elapsed.TotalHours < 1 ? $"Ultima conectare: acum {(int)elapsed.TotalMinutes} min"
-            : elapsed.TotalDays < 1 ? $"Ultima conectare: acum {(int)elapsed.TotalHours} h"
-            : $"Ultima conectare: acum {(int)elapsed.TotalDays} zile";
-    }
 }
 
-public sealed record SteamFriendProfile(string RealName, string Location, DateTime? CreatedUtc, string Headline)
-{
-    public string MemberSince => CreatedUtc is { } created ? $"Pe Steam din {created:yyyy}" : "";
-}
+public sealed record SteamFriendProfile(string RealName, string Location, DateTime? CreatedUtc, string Headline);

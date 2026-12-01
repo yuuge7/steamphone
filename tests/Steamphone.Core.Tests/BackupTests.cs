@@ -68,7 +68,7 @@ public sealed class BackupTests : IAsyncLifetime
         sample.Mappings[0] = sample.Mappings[0] with { SteamAppId = 730 };
         sample.Settings = sample.Settings with { Theme = "Light" };
         sample.Sessions[0] = sample.Sessions[0] with { SteamAppId = 730 };
-        await Assert.ThrowsAsync<InvalidDataException>(() => database.ImportAsync(sample));
+        await Assert.ThrowsAsync<AppException>(() => database.ImportAsync(sample));
         Assert.Equal(570, Assert.Single(await database.GetMappingsAsync()).SteamAppId);
         Assert.Equal("Dark", (await database.GetSettingsAsync()).Theme);
         Assert.Equal(570, Assert.Single(await database.GetTotalsAsync()).SteamAppId);
@@ -82,7 +82,7 @@ public sealed class BackupTests : IAsyncLifetime
     public async Task MalformedOrUnsupportedFilesDoNotChangeTheDatabase(string json)
     {
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
-        await Assert.ThrowsAsync<InvalidDataException>(() => BackupCodec.DecodeAsync(stream));
+        await Assert.ThrowsAsync<AppException>(() => BackupCodec.DecodeAsync(stream));
         Assert.Empty(await database.GetMappingsAsync());
     }
 
@@ -91,18 +91,18 @@ public sealed class BackupTests : IAsyncLifetime
     {
         var sample = Sample();
         sample.Mappings.Add(sample.Mappings[0]);
-        Assert.Throws<InvalidDataException>(() => BackupCodec.Validate(sample));
+        Assert.Throws<AppException>(() => BackupCodec.Validate(sample));
         sample = Sample();
         sample.Sessions[0] = sample.Sessions[0] with { DurationTicks = long.MaxValue };
         sample.Sessions.Add(sample.Sessions[0] with { SessionId = Guid.NewGuid().ToString("N"), DurationTicks = 1 });
-        Assert.Throws<InvalidDataException>(() => BackupCodec.Validate(sample));
+        Assert.Throws<AppException>(() => BackupCodec.Validate(sample));
     }
 
     [Fact]
     public async Task StreamSizeLimitWorksWithoutTrustingFileMetadata()
     {
         using var stream = new MemoryStream(new byte[BackupCodec.MaximumBytes + 1]);
-        await Assert.ThrowsAsync<InvalidDataException>(() => BackupCodec.DecodeAsync(stream));
+        await Assert.ThrowsAsync<AppException>(() => BackupCodec.DecodeAsync(stream));
     }
 
     [Fact]
@@ -118,10 +118,10 @@ public sealed class BackupTests : IAsyncLifetime
     {
         var sample = Sample();
         sample.Settings = sample.Settings with { PollSeconds = -1 };
-        Assert.Throws<InvalidDataException>(() => BackupCodec.Validate(sample));
+        Assert.Throws<AppException>(() => BackupCodec.Validate(sample));
         var json = Encoding.UTF8.GetString(BackupCodec.Encode(Sample())).Replace("\"format\":", "\"refreshToken\": \"must-not-import\", \"format\":");
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
-        await Assert.ThrowsAsync<InvalidDataException>(() => BackupCodec.DecodeAsync(stream));
+        await Assert.ThrowsAsync<AppException>(() => BackupCodec.DecodeAsync(stream));
     }
 
     [Fact]

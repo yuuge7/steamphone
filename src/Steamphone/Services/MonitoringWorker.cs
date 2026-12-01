@@ -1,10 +1,13 @@
 using Steamphone.Core;
+using Steamphone.Core.Localization;
 
 namespace Steamphone.Services;
 
 public sealed class MonitoringWorker(AppDatabase database, PlaytimeTracker tracker, SteamConnection steam,
     IDeviceServices device, MonitorState state)
 {
+    private readonly SemaphoreSlim runGate = new(1, 1);
+
     private static void Signal(SemaphoreSlim pulse)
     {
         try { pulse.Release(); }
@@ -12,87 +15,53 @@ public sealed class MonitoringWorker(AppDatabase database, PlaytimeTracker track
         catch (ObjectDisposedException) { } // An already-dispatched device event may outlive unsubscription.
     }
 
+    /// <summary>Android may recreate the service before an old run's cleanup ends, so runs wait for each other.</summary>
     public async Task RunAsync(Action<string> notify, CancellationToken cancellation)
+    {
+        try { await runGate.WaitAsync(cancellation); }
+        catch (OperationCanceledException) { return; }
+        try { await RunOnceAsync(notify, cancellation); }
+        finally { runGate.Release(); }
+    }
+
+    private async Task RunOnceAsync(Action<string> notify, CancellationToken cancellation)
     {
         using var run = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         using var trackingPulse = new SemaphoreSlim(0, 1);
-        using var connectionPulse = new SemaphoreSlim(0, 1);
-        var attemptSync = new object();
-        CancellationTokenSource? attempt = null;
+        var reconnector = new SteamReconnector(steam,
+            async () => (await database.GetSettingsAsync()).Visibility != VisibilityMode.LocalOnly && device.HasInternet,
+            seconds => state.Update(x => x with { RetrySeconds = seconds }));
         void ConfigurationChanged()
         {
-            Signal(trackingPulse); Signal(connectionPulse);
-            lock (attemptSync) attempt?.Cancel();
+            Signal(trackingPulse);
+            reconnector.Refresh();
         }
-        void SteamChanged(SteamState _) => Signal(connectionPulse);
         database.ConfigurationChanged += ConfigurationChanged;
         device.EnvironmentChanged += ConfigurationChanged;
-        steam.Changed += SteamChanged;
-        state.Update(x => x with { Running = true, Message = "Monitorizarea pornește…" });
         try
         {
             var settings = await database.GetSettingsAsync();
-            steam.SetPresence(null, settings.DefaultStatus, settings.Visibility, settings.AnnounceGameWhileInvisible);
+            state.Update(x => x.Started(settings));
+            steam.SetPresence(PresenceRequest.For(null, settings));
             await database.RecoverSessionsAsync();
             var tracking = TrackAsync(notify, trackingPulse, run.Token);
-            var reconnecting = ReconnectAsync(connectionPulse, run.Token);
+            var reconnecting = reconnector.RunAsync(run.Token);
             var finished = await Task.WhenAny(tracking, reconnecting);
             await run.CancelAsync();
             try { await Task.WhenAll(tracking, reconnecting); }
             catch (OperationCanceledException) when (!finished.IsFaulted) { }
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
-        catch (Exception ex)
-        {
-            state.Update(x => x with { Message = $"Monitorizare întreruptă: {ex.Message}" });
-        }
+        catch (Exception ex) { state.Update(x => x with { Fault = ex }); }
         finally
         {
             database.ConfigurationChanged -= ConfigurationChanged;
             device.EnvironmentChanged -= ConfigurationChanged;
-            steam.Changed -= SteamChanged;
             try { await tracker.StopAsync(); }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
             try { await steam.DisconnectAsync(); }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
-            finally { state.Update(x => x with { Running = false, CurrentApp = null }); }
-        }
-
-        async Task ReconnectAsync(SemaphoreSlim pulse, CancellationToken token)
-        {
-            var retrySeconds = 2;
-            while (!token.IsCancellationRequested)
-            {
-                var settings = await database.GetSettingsAsync();
-                if (settings.Visibility == VisibilityMode.LocalOnly || !device.HasInternet)
-                {
-                    if (steam.State.Phase is ConnectionPhase.Connected or ConnectionPhase.Connecting or ConnectionPhase.Authenticating)
-                        await steam.DisconnectAsync();
-                    await pulse.WaitAsync(token);
-                    continue;
-                }
-                if (steam.State.Phase == ConnectionPhase.Disconnected && steam.CanReconnect)
-                {
-                    using var connecting = CancellationTokenSource.CreateLinkedTokenSource(token);
-                    lock (attemptSync) attempt = connecting;
-                    try
-                    {
-                        if (await steam.ReconnectAsync(connecting.Token)) retrySeconds = 2;
-                    }
-                    catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-                    catch (OperationCanceledException) { continue; }
-                    catch (Exception ex)
-                    {
-                        state.Update(x => x with { Message = $"Reconectare în {retrySeconds}s: {ex.GetType().Name}" });
-                        while (pulse.Wait(0)) { }
-                        await pulse.WaitAsync(TimeSpan.FromSeconds(retrySeconds + Random.Shared.NextDouble()), token);
-                        retrySeconds = Math.Min(120, retrySeconds * 2);
-                        continue;
-                    }
-                    finally { lock (attemptSync) attempt = null; }
-                }
-                await pulse.WaitAsync(token);
-            }
+            finally { state.Update(x => x.Stopped()); }
         }
     }
 
@@ -101,6 +70,7 @@ public sealed class MonitoringWorker(AppDatabase database, PlaytimeTracker track
         long revision = -1;
         var settings = new AppSettings();
         var mappings = new Dictionary<string, AppMapping>(StringComparer.Ordinal);
+        var exitDelay = new GameExitDelay();
         while (!token.IsCancellationRequested)
         {
             var currentRevision = database.ConfigurationRevision;
@@ -114,24 +84,30 @@ public sealed class MonitoringWorker(AppDatabase database, PlaytimeTracker track
             var interactive = device.IsInteractive;
             var package = hasAccess && interactive ? device.GetForegroundPackage() : null;
             var mapping = package is not null ? mappings.GetValueOrDefault(package) : null;
+            // Playtime follows the app in front. Only Steam presence can use the exit delay.
             await tracker.ObserveAsync(mapping);
-            steam.SetPresence(mapping is null ? null : (uint)mapping.SteamAppId, settings.DefaultStatus, settings.Visibility,
-                settings.AnnounceGameWhileInvisible);
-            var message = !hasAccess ? "Acordă accesul la utilizare din Setări."
-                : !interactive ? "Ecran blocat · cronometru în pauză"
-                : mapping is null ? "În așteptarea unui joc mapat" : $"Se urmărește {mapping.DisplayName}";
-            state.Update(x => x with { CurrentApp = mapping?.DisplayName, Message = message, UsageAccess = hasAccess,
-                Visibility = settings.Visibility, KeepConnectionWhenLocked = settings.KeepConnectionWhenLocked });
-            var visibility = settings.Visibility switch
+            var shown = exitDelay.Observe(mapping, hasAccess && interactive, settings, mappings);
+            steam.SetPresence(PresenceRequest.For(shown.Game, settings));
+            var leaving = shown.Remaining is not null &&
+                steam.State is { Phase: ConnectionPhase.Connected, PlayingBlocked: false, PlayingSessionPending: false }
+                ? shown.Game : null;
+            state.Update(x => x with
             {
-                VisibilityMode.Invisible => settings.AnnounceGameWhileInvisible ? "Invizibil · joc trimis către Steam" : "Invizibil · joc neanunțat",
-                VisibilityMode.OnlineOnly => "Online · joc ascuns",
-                VisibilityMode.LocalOnly => "Doar local · fără Steam", _ => "Joc vizibil pe Steam"
-            };
-            var notification = $"{visibility} · {message}";
-            // The service deduplicates notifications and uses this heartbeat to renew an optional wake lease.
-            notify(notification);
-            await pulse.WaitAsync(TimeSpan.FromSeconds(interactive ? settings.PollSeconds : 30), token);
+                Activity = !hasAccess ? MonitorActivity.NeedsUsageAccess : !interactive ? MonitorActivity.Locked
+                    : mapping is not null ? MonitorActivity.Playing
+                    : leaving is not null ? MonitorActivity.Leaving : MonitorActivity.Waiting,
+                CurrentApp = mapping?.DisplayName, LeavingApp = leaving?.DisplayName,
+                GameAppId = (uint)((mapping ?? leaving)?.SteamAppId ?? 0), CurrentHidden = mapping?.HideOnSteam == true,
+                UsageAccess = hasAccess, Visibility = settings.Visibility,
+                AnnounceGameWhileInvisible = settings.AnnounceGameWhileInvisible,
+                KeepConnectionWhenLocked = settings.KeepConnectionWhenLocked
+            });
+            // The service skips unchanged text. It also uses these calls to renew the optional wake lock.
+            notify(AppText.Current.MonitoringNotification(state.Snapshot));
+            // Android can still report a locked phone when it announces an unlock. Keep checking while the screen is on.
+            var wait = TimeSpan.FromSeconds(device.IsScreenOn ? settings.PollSeconds : 30);
+            if (shown.Remaining is { } remaining && remaining < wait) wait = remaining + TimeSpan.FromMilliseconds(20);
+            await pulse.WaitAsync(wait, token);
         }
     }
 }

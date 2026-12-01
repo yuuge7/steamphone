@@ -121,7 +121,7 @@ public sealed class TrackingTests : IAsyncLifetime
         Assert.Equal(0, Assert.Single(await database.GetTotalsAsync()).DurationTicks);
         var invalid = Mapping("invalid");
         invalid.SteamAppId = (long)uint.MaxValue + 1;
-        await Assert.ThrowsAsync<ArgumentException>(() => database.SaveMappingAsync(invalid));
+        await Assert.ThrowsAsync<AppException>(() => database.SaveMappingAsync(invalid));
     }
 
     [Fact]
@@ -191,16 +191,5 @@ public sealed class TrackingTests : IAsyncLifetime
         Assert.Equal(BaseStatus.Busy, settings.DefaultStatus);
         Assert.Equal(10, settings.PollSeconds);
         Assert.Equal("Dark", settings.Theme);
-    }
-
-    private sealed class ManualClock : TimeProvider
-    {
-        private DateTimeOffset utc = new(2026, 11, 7, 12, 0, 0, TimeSpan.Zero);
-        private long elapsed;
-        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
-        public override long GetTimestamp() => elapsed;
-        public override DateTimeOffset GetUtcNow() => utc;
-        public void Advance(TimeSpan by) { elapsed += by.Ticks; utc += by; }
-        public void AdjustWallClock(TimeSpan by) => utc += by;
     }
 }

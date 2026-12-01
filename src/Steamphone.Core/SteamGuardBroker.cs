@@ -2,7 +2,11 @@ using SteamKit2.Authentication;
 
 namespace Steamphone.Core;
 
-public sealed record GuardChallenge(string Message, bool RequiresCode);
+public enum GuardPrompt { DeviceCode, EmailCode, ApproveOnPhone }
+public sealed record GuardChallenge(GuardPrompt Prompt, string? Email = null, bool PreviousCodeWrong = false)
+{
+    public bool RequiresCode => Prompt != GuardPrompt.ApproveOnPhone;
+}
 
 public sealed class SteamGuardBroker : IAuthenticator
 {
@@ -22,11 +26,11 @@ public sealed class SteamGuardBroker : IAuthenticator
         lock (sync) { pending?.TrySetCanceled(); pending = null; }
         Changed?.Invoke(null);
     }
-    private async Task<string> RequestAsync(string message)
+    private async Task<string> RequestAsync(GuardChallenge challenge)
     {
         TaskCompletionSource<string> completion;
         lock (sync) pending = completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        Changed?.Invoke(new GuardChallenge(message, true));
+        Changed?.Invoke(challenge);
         try { return await completion.Task.WaitAsync(cancellation); }
         finally
         {
@@ -35,13 +39,13 @@ public sealed class SteamGuardBroker : IAuthenticator
         }
     }
     public Task<string> GetDeviceCodeAsync(bool previousCodeWasIncorrect) => RequestAsync(
-        previousCodeWasIncorrect ? "Cod incorect. Introdu noul cod Steam Guard." : "Introdu codul din aplicația Steam Guard.");
+        new(GuardPrompt.DeviceCode, PreviousCodeWrong: previousCodeWasIncorrect));
     public Task<string> GetEmailCodeAsync(string email, bool previousCodeWasIncorrect) => RequestAsync(
-        previousCodeWasIncorrect ? $"Cod incorect. Verifică mesajul trimis la {email}." : $"Introdu codul trimis la {email}.");
+        new(GuardPrompt.EmailCode, email, previousCodeWasIncorrect));
     public Task<bool> AcceptDeviceConfirmationAsync()
     {
         if (PreferCode) return Task.FromResult(false);
-        Changed?.Invoke(new GuardChallenge("Aprobă conectarea în aplicația Steam de pe telefon.", false));
+        Changed?.Invoke(new GuardChallenge(GuardPrompt.ApproveOnPhone));
         return Task.FromResult(true);
     }
 }

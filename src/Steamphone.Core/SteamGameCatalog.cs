@@ -26,6 +26,10 @@ public sealed class SteamGameCatalog(HttpClient http, AppDatabase database)
             .ToDictionary(x => (uint)x.AppId, x => x.Name);
     }
 
+    /// <summary>Saves the title of a game the user picked. Delisted games cannot be looked up in the store later.</summary>
+    public Task RememberAsync(SteamGame game) => database.SaveSteamGameTitleAsync(
+        new() { AppId = game.AppId, Name = game.Name, UpdatedUtcTicks = DateTime.UtcNow.Ticks });
+
     public async Task<string?> GetNameAsync(uint appId, CancellationToken cancellation = default)
     {
         if (appId == 0) return null;

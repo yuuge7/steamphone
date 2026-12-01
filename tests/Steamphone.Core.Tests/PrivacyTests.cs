@@ -1,4 +1,5 @@
 using System.Text;
+using Steamphone.Core.Localization;
 using SteamKit2;
 using Xunit;
 
@@ -96,7 +97,7 @@ public sealed class PrivacyTests
         using var newStream = new MemoryStream(BackupCodec.Encode(backup));
         Assert.Equal(backup.Settings, (await BackupCodec.DecodeAsync(newStream)).Settings);
         backup.Settings = backup.Settings with { Visibility = (VisibilityMode)999 };
-        Assert.Throws<InvalidDataException>(() => BackupCodec.Validate(backup));
+        Assert.Throws<AppException>(() => BackupCodec.Validate(backup));
     }
 
     [Fact]
@@ -107,8 +108,8 @@ public sealed class PrivacyTests
             var friend = new SteamFriend(1, "Someone", state, 570, "Dota 2");
             Assert.False(friend.IsPlaying);
             Assert.False(friend.IsOnline);
-            Assert.Equal("Offline", friend.Activity);
+            Assert.Equal("Offline", AppText.Romanian.Activity(friend));
         }
-        Assert.Equal("În joc · AppID 570", new SteamFriend(1, "Someone", EPersonaState.Online, 570, null).Activity);
+        Assert.Equal("În joc · AppID 570", AppText.Romanian.Activity(new SteamFriend(1, "Someone", EPersonaState.Online, 570, null)));
     }
 }

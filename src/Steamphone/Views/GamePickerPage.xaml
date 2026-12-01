@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Steamphone.ViewModels"
+             xmlns:l="clr-namespace:Steamphone.Services"
+             x:Class="Steamphone.Views.GamePickerPage" x:DataType="vm:GamePickerViewModel" Title="{l:T Picker_Title}" Shell.TabBarIsVisible="False" Shell.NavBarIsVisible="True">
+  <Grid Padding="24,12,24,0" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12" MaximumWidthRequest="720" HorizontalOptions="Fill">
+    <Border Style="{StaticResource SegmentedControl}">
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="3">
+        <Button Text="{l:T Picker_Store}" Style="{StaticResource Filter}" Command="{Binding SelectSourceCommand}" CommandParameter="{x:Static vm:GameSource.Store}">
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Source}" Value="{x:Static vm:GameSource.Store}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
+        </Button>
+        <Button Grid.Column="1" Text="{l:T Picker_Library}" Style="{StaticResource Filter}" Command="{Binding SelectSourceCommand}" CommandParameter="{x:Static vm:GameSource.Library}">
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Source}" Value="{x:Static vm:GameSource.Library}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
+        </Button>
+      </Grid>
+    </Border>
+    <Border Grid.Row="1" Style="{StaticResource Input}" Padding="0"><SearchBar x:Name="GameSearch" Text="{Binding SearchText}" Placeholder="{l:T Picker_Search}" MaxLength="80" IsSpellCheckEnabled="False" SemanticProperties.Description="{l:T Picker_Search}" /></Border>
+    <Label Grid.Row="2" Text="{Binding ResultSummary}" Style="{StaticResource Caption}" />
+    <CollectionView Grid.Row="3" ItemsSource="{Binding Games}" SelectionMode="None" Scrolled="OnScrolled">
+      <CollectionView.EmptyView>
+        <VerticalStackLayout Padding="0,20" Spacing="14">
+          <ActivityIndicator IsRunning="{Binding Searching}" IsVisible="{Binding Searching}" HorizontalOptions="Start" />
+          <Label Text="{Binding Message}" Style="{StaticResource Subtitle}" SemanticProperties.Description="{Binding Message}" />
+          <Button Text="{l:T Retry}" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}" Style="{StaticResource Secondary}" HorizontalOptions="Start" />
+          <Label Style="{StaticResource Error}" />
+        </VerticalStackLayout>
+      </CollectionView.EmptyView>
+      <CollectionView.ItemTemplate>
+        <DataTemplate x:DataType="vm:GameResultViewModel">
+          <VerticalStackLayout Spacing="0">
+            <Grid ColumnDefinitions="92,*" ColumnSpacing="14" Padding="0,12" MinimumHeightRequest="68">
+              <Border StrokeThickness="0" StrokeShape="RoundRectangle 6" BackgroundColor="{AppThemeBinding Light=#E7EEF3, Dark=#223140}" WidthRequest="92" HeightRequest="43" Padding="0" VerticalOptions="Center">
+                <Image Source="{Binding Artwork}" IsVisible="{Binding HasArtwork}" Aspect="AspectFill" AutomationProperties.IsInAccessibleTree="False" />
+              </Border>
+              <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                <Label Text="{Binding Game.Name}" FontFamily="BarlowSemiBold" FontSize="16" MaxLines="2" LineBreakMode="TailTruncation" />
+                <Label Text="{Binding AppIdLabel}" Style="{StaticResource Data}" FontSize="11" />
+              </VerticalStackLayout>
+              <!-- A transparent button covers the row, so TalkBack and keyboards treat it as one control. -->
+              <Button Grid.ColumnSpan="2" BackgroundColor="Transparent" Style="{StaticResource Quiet}" Text="" Margin="0,-8"
+                      Command="{Binding PickCommand, Source={RelativeSource AncestorType={x:Type vm:GamePickerViewModel}}, x:DataType=vm:GamePickerViewModel}" CommandParameter="{Binding .}" SemanticProperties.Description="{Binding Game.Name}" />
+            </Grid>
+            <BoxView Style="{StaticResource Divider}" />
+          </VerticalStackLayout>
+        </DataTemplate>
+      </CollectionView.ItemTemplate>
+    </CollectionView>
+  </Grid>
+</ContentPage>

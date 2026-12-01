@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Steamphone.ViewModels"
+             xmlns:l="clr-namespace:Steamphone.Services"
              xmlns:core="clr-namespace:Steamphone.Core;assembly=Steamphone.Core"
              x:Class="Steamphone.Views.DashboardPage" x:DataType="vm:DashboardViewModel" Title="Steamphone">
   <ScrollView>
@@ -11,11 +12,11 @@
           <Image Source="brand_mark.png" HeightRequest="28" WidthRequest="28" VerticalOptions="Center" />
           <VerticalStackLayout Grid.Column="1" Spacing="2"><Label Text="STEAMPHONE" FontFamily="Display" FontSize="21" CharacterSpacing="1.5" /><Label Text="{Binding AccountName}" Style="{StaticResource Caption}" MaxLines="1" LineBreakMode="TailTruncation" /></VerticalStackLayout>
         </Grid>
-        <Button Grid.Column="1" ImageSource="settings.png" Style="{StaticResource Quiet}" Padding="12" Command="{Binding OpenSettingsCommand}" SemanticProperties.Description="Deschide setările" />
+        <Button Grid.Column="1" ImageSource="settings.png" Style="{StaticResource Quiet}" Padding="12" Command="{Binding OpenSettingsCommand}" SemanticProperties.Description="{l:T Home_OpenSettings}" />
       </Grid>
       <VerticalStackLayout Spacing="6">
-        <Label Text="Activitatea ta" Style="{StaticResource Title}" />
-        <Label Text="Jocul și prezența ta pe Steam." Style="{StaticResource Subtitle}" />
+        <Label Text="{l:T Home_Title}" Style="{StaticResource Title}" />
+        <Label Text="{l:T Home_Subtitle}" Style="{StaticResource Subtitle}" />
       </VerticalStackLayout>
 
       <Border Stroke="#354B5C" StrokeShape="RoundRectangle 16" Padding="0" BackgroundColor="#192A38">
@@ -25,13 +26,14 @@
           </BoxView>
           <VerticalStackLayout Grid.Column="1" Spacing="14" Padding="21,20,20,20">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <Label Text="ACUM PE TELEFON" FontFamily="BarlowSemiBold" TextColor="#92B3C6" CharacterSpacing="1.5" FontSize="10" VerticalOptions="Center" />
+              <Label Text="{l:T Home_Now}" FontFamily="BarlowSemiBold" TextColor="#92B3C6" CharacterSpacing="1.5" FontSize="10" VerticalOptions="Center" />
               <HorizontalStackLayout Grid.Column="1" Spacing="6">
                 <Ellipse Fill="#879BAC" WidthRequest="6" HeightRequest="6" VerticalOptions="Center"><Ellipse.Triggers><DataTrigger TargetType="Ellipse" Binding="{Binding IsConnected}" Value="True"><Setter Property="Fill" Value="#56CFB1" /></DataTrigger></Ellipse.Triggers></Ellipse>
                 <Label Text="{Binding ConnectionLabel}" FontFamily="BarlowSemiBold" TextColor="#BBCBD7" FontSize="10" />
               </HorizontalStackLayout>
             </Grid>
             <Label Text="{Binding CurrentGame}" TextColor="#F2F7FA" FontFamily="Display" FontSize="28" LineBreakMode="WordWrap" />
+            <Label Text="{Binding CurrentGameDetail}" IsVisible="{Binding HasCurrentGameDetail}" TextColor="#B8E5F4" FontSize="13" />
             <Label Text="{Binding MonitorMessage}" TextColor="#A5B8C8" FontSize="13" />
             <BoxView Color="#354B5C" HeightRequest="1" />
             <VerticalStackLayout Spacing="6">
@@ -39,49 +41,49 @@
               <Label Text="{Binding PresencePreview}" TextColor="#B8E5F4" FontFamily="BarlowMedium" FontSize="16" />
               <Label Text="{Binding ConnectionMessage}" TextColor="#A5B8C8" FontSize="12" />
             </VerticalStackLayout>
-            <Button Text="Pornește monitorizarea" Command="{Binding StartCommand}" IsVisible="{Binding IsRunning, Converter={StaticResource Not}}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" BackgroundColor="#73C7E8" TextColor="#102532" />
-            <Button Text="Oprește monitorizarea" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" BackgroundColor="#2D4557" TextColor="#E0EDF5" />
-            <Button Text="Conectează contul Steam" Command="{Binding SignInCommand}" IsVisible="{Binding ShowSignIn}" BackgroundColor="Transparent" BorderColor="#456476" BorderWidth="1" TextColor="#B8E5F4" />
+            <Button Text="{l:T Home_Start}" Command="{Binding StartCommand}" IsVisible="{Binding IsRunning, Converter={StaticResource Not}}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" BackgroundColor="#73C7E8" TextColor="#102532" />
+            <Button Text="{l:T Home_Stop}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" BackgroundColor="#2D4557" TextColor="#E0EDF5" />
+            <Button Text="{l:T Home_SignIn}" Command="{Binding SignInCommand}" IsVisible="{Binding ShowSignIn}" BackgroundColor="Transparent" BorderColor="#456476" BorderWidth="1" TextColor="#B8E5F4" />
           </VerticalStackLayout>
         </Grid>
       </Border>
       <Border Style="{StaticResource Card}" IsVisible="{Binding UsageMissing}" Stroke="{AppThemeBinding Light=#AA792D, Dark=#BD9D62}">
         <VerticalStackLayout Spacing="10">
-          <Label Text="Permite detectarea jocurilor" Style="{StaticResource SectionTitle}" />
-          <Label Text="Activează accesul la utilizare pentru a recunoaște aplicația deschisă." Style="{StaticResource Subtitle}" />
-          <Button Text="Deschide Setări" Command="{Binding OpenSettingsCommand}" Style="{StaticResource Secondary}" />
+          <Label Text="{l:T Home_UsageTitle}" Style="{StaticResource SectionTitle}" />
+          <Label Text="{l:T Home_UsageText}" Style="{StaticResource Subtitle}" />
+          <Button Text="{l:T Home_OpenSettings2}" Command="{Binding OpenSettingsCommand}" Style="{StaticResource Secondary}" />
         </VerticalStackLayout>
       </Border>
       <Label Style="{StaticResource Error}" />
       <VerticalStackLayout Spacing="14">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <Label Text="Vizibilitate" Style="{StaticResource SectionTitle}" />
-          <HorizontalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center"><Label Text="✓" TextColor="{AppThemeBinding Light=#3C765B, Dark=#79D4B3}" /><Label Text="Salvare automată" Style="{StaticResource Caption}" VerticalOptions="Center" /></HorizontalStackLayout>
+          <Label Text="{l:T Home_Visibility}" Style="{StaticResource SectionTitle}" />
+          <HorizontalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center"><Label Text="✓" TextColor="{AppThemeBinding Light=#3C765B, Dark=#79D4B3}" /><Label Text="{l:T Home_AutoSave}" Style="{StaticResource Caption}" VerticalOptions="Center" /></HorizontalStackLayout>
         </Grid>
         <Border Style="{StaticResource Card}" Padding="0" IsEnabled="{Binding PrivacySaving, Converter={StaticResource Not}}">
           <VerticalStackLayout Spacing="0" RadioButtonGroup.GroupName="Visibility" RadioButtonGroup.SelectedValue="{Binding SelectedVisibility}">
             <Grid Padding="10,2,16,12" RowDefinitions="48,Auto" BackgroundColor="Transparent">
               <Grid.Triggers><DataTrigger TargetType="Grid" Binding="{Binding SelectedVisibility}" Value="{x:Static core:VisibilityMode.Public}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#EBF4F8, Dark=#213747}" /></DataTrigger></Grid.Triggers>
-              <RadioButton Content="Joc vizibil" Value="{x:Static core:VisibilityMode.Public}" />
-              <Label Grid.Row="1" Text="Prietenii văd ce joci." Style="{StaticResource Caption}" Margin="36,-2,0,0" />
+              <RadioButton Content="{l:T Visibility_Public}" Value="{x:Static core:VisibilityMode.Public}" />
+              <Label Grid.Row="1" Text="{l:T Home_PublicText}" Style="{StaticResource Caption}" Margin="36,-2,0,0" />
             </Grid>
             <BoxView Style="{StaticResource Divider}" Margin="46,0,16,0" />
             <Grid Padding="10,2,16,12" RowDefinitions="48,Auto">
               <Grid.Triggers><DataTrigger TargetType="Grid" Binding="{Binding SelectedVisibility}" Value="{x:Static core:VisibilityMode.Invisible}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#EBF4F8, Dark=#213747}" /></DataTrigger></Grid.Triggers>
-              <RadioButton Content="Invizibil" Value="{x:Static core:VisibilityMode.Invisible}" />
-              <Label Grid.Row="1" Text="Vezi prietenii. Apari offline." Style="{StaticResource Caption}" Margin="36,-2,0,0" />
+              <RadioButton Content="{l:T Visibility_Invisible}" Value="{x:Static core:VisibilityMode.Invisible}" />
+              <Label Grid.Row="1" Text="{l:T Home_InvisibleText}" Style="{StaticResource Caption}" Margin="36,-2,0,0" />
             </Grid>
             <BoxView Style="{StaticResource Divider}" Margin="46,0,16,0" />
             <Grid Padding="10,2,16,12" RowDefinitions="48,Auto">
               <Grid.Triggers><DataTrigger TargetType="Grid" Binding="{Binding SelectedVisibility}" Value="{x:Static core:VisibilityMode.OnlineOnly}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#EBF4F8, Dark=#213747}" /></DataTrigger></Grid.Triggers>
-              <RadioButton Content="Doar online" Value="{x:Static core:VisibilityMode.OnlineOnly}" />
-              <Label Grid.Row="1" Text="Ești online, cu jocul ascuns." Style="{StaticResource Caption}" Margin="36,-2,0,0" />
+              <RadioButton Content="{l:T Visibility_OnlineOnly}" Value="{x:Static core:VisibilityMode.OnlineOnly}" />
+              <Label Grid.Row="1" Text="{l:T Home_OnlineOnlyText}" Style="{StaticResource Caption}" Margin="36,-2,0,0" />
             </Grid>
             <BoxView Style="{StaticResource Divider}" Margin="46,0,16,0" />
             <Grid Padding="10,2,16,12" RowDefinitions="48,Auto">
               <Grid.Triggers><DataTrigger TargetType="Grid" Binding="{Binding SelectedVisibility}" Value="{x:Static core:VisibilityMode.LocalOnly}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#EBF4F8, Dark=#213747}" /></DataTrigger></Grid.Triggers>
-              <RadioButton Content="Doar local" Value="{x:Static core:VisibilityMode.LocalOnly}" />
-              <Label Grid.Row="1" Text="Istoric pe telefon. Steam deconectat." Style="{StaticResource Caption}" Margin="36,-2,0,0" />
+              <RadioButton Content="{l:T Visibility_LocalOnly}" Value="{x:Static core:VisibilityMode.LocalOnly}" />
+              <Label Grid.Row="1" Text="{l:T Home_LocalOnlyText}" Style="{StaticResource Caption}" Margin="36,-2,0,0" />
             </Grid>
           </VerticalStackLayout>
         </Border>
@@ -89,21 +91,21 @@
         <ActivityIndicator IsVisible="{Binding PrivacySaving}" IsRunning="{Binding PrivacySaving}" />
         <Border Style="{StaticResource Input}" IsVisible="{Binding IsPublic}">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <Label Text="După închiderea jocului" Style="{StaticResource Caption}" VerticalOptions="Center" />
-            <Picker Grid.Column="1" Title="Status Steam" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}" MinimumWidthRequest="110" SemanticProperties.Description="Status Steam după închiderea jocului" />
+            <Label Text="{l:T Home_AfterGame}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+            <Picker Grid.Column="1" Title="{l:T Home_SteamStatus}" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}" MinimumWidthRequest="110" SemanticProperties.Description="{l:T Home_SteamStatusDescription}" />
           </Grid>
         </Border>
-        <Label Text="Modul se aplică prezenței Steamphone. Activitatea de pe PC are propriile setări Steam." Style="{StaticResource Caption}" FontSize="11" />
+        <Label Text="{l:T Home_ModeNote}" Style="{StaticResource Caption}" FontSize="11" />
       </VerticalStackLayout>
       <BoxView Style="{StaticResource Divider}" />
       <VerticalStackLayout Spacing="16">
-        <Label Text="Pe acest telefon" Style="{StaticResource SectionTitle}" />
+        <Label Text="{l:T Home_OnPhone}" Style="{StaticResource SectionTitle}" />
         <Grid ColumnDefinitions="*,*" ColumnSpacing="24">
-          <VerticalStackLayout Spacing="5"><Label Text="{Binding MappingCount}" FontFamily="Display" FontSize="28" /><Label Text="aplicații asociate" Style="{StaticResource Caption}" /></VerticalStackLayout>
-          <VerticalStackLayout Grid.Column="1" Spacing="5"><Label Text="{Binding TotalTime}" FontFamily="BarlowSemiBold" FontSize="19" /><Label Text="timp înregistrat" Style="{StaticResource Caption}" /></VerticalStackLayout>
+          <VerticalStackLayout Spacing="5"><Label Text="{Binding MappingCount}" FontFamily="Display" FontSize="28" /><Label Text="{Binding MappingCountLabel}" Style="{StaticResource Caption}" /></VerticalStackLayout>
+          <VerticalStackLayout Grid.Column="1" Spacing="5"><Label Text="{Binding TotalTime}" FontFamily="BarlowSemiBold" FontSize="19" /><Label Text="{l:T Home_TimeRecorded}" Style="{StaticResource Caption}" /></VerticalStackLayout>
         </Grid>
-        <Button Text="Asociază o aplicație  +" Command="{Binding AddMappingCommand}" Style="{StaticResource Secondary}" />
-        <Button Text="Vezi ce joacă prietenii  →" Command="{Binding OpenFriendsCommand}" Style="{StaticResource Quiet}" />
+        <Button Text="{l:T Add_App}" Command="{Binding AddMappingCommand}" Style="{StaticResource Secondary}" />
+        <Button Text="{l:T Home_SeeFriends}" Command="{Binding OpenFriendsCommand}" Style="{StaticResource Quiet}" />
       </VerticalStackLayout>
     </VerticalStackLayout>
   </ScrollView>

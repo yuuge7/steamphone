@@ -2,32 +2,48 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Steamphone.ViewModels"
-             xmlns:core="clr-namespace:Steamphone.Core;assembly=Steamphone.Core"
-             x:Class="Steamphone.Views.StatsPage" x:DataType="vm:StatsViewModel" Title="Statistici">
-  <Grid Padding="24,20,24,8" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="20" MaximumWidthRequest="720" HorizontalOptions="Fill">
-    <VerticalStackLayout Spacing="5">
-      <Label Text="ISTORIC LOCAL" Style="{StaticResource Eyebrow}" />
-      <Label Text="Timp de joc" Style="{StaticResource Title}" />
-      <Label Text="Sesiunile înregistrate pe acest telefon." Style="{StaticResource Subtitle}" />
-    </VerticalStackLayout>
-    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="20">
-      <VerticalStackLayout Spacing="12">
-        <Label Text="TOTAL ÎNREGISTRAT" Style="{StaticResource Eyebrow}" FontSize="10" />
-        <Label Text="{Binding TotalTime}" FontFamily="Display" FontSize="32" />
-        <BoxView Style="{StaticResource Divider}" />
-        <Grid ColumnDefinitions="*,Auto"><Label Text="Jocuri în istoric" Style="{StaticResource Caption}" /><Label Grid.Column="1" Text="{Binding Games.Count}" Style="{StaticResource Data}" /></Grid>
+             xmlns:l="clr-namespace:Steamphone.Services"
+             xmlns:views="clr-namespace:Steamphone.Views"
+             x:Class="Steamphone.Views.StatsPage" x:DataType="vm:StatsViewModel" Title="{l:T Tab_Stats}">
+  <Grid Padding="24,20,24,0" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14" MaximumWidthRequest="720" HorizontalOptions="Fill">
+    <Grid ColumnDefinitions="*,48" ColumnSpacing="8">
+      <VerticalStackLayout Spacing="5">
+        <Label Text="{l:T Stats_Eyebrow}" Style="{StaticResource Eyebrow}" />
+        <Label Text="{l:T Stats_Title}" Style="{StaticResource Title}" />
       </VerticalStackLayout>
+      <Button Grid.Column="1" Text="↻" FontSize="24" Style="{StaticResource Quiet}" Padding="0" Command="{Binding ReloadCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" SemanticProperties.Description="{l:T Stats_Reload}" VerticalOptions="Center" />
+    </Grid>
+    <Border Grid.Row="1" Style="{StaticResource SegmentedControl}">
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="3">
+        <Button Text="{l:T Stats_Games}" Style="{StaticResource Filter}" Command="{Binding SelectViewCommand}" CommandParameter="{x:Static vm:StatsView.Games}">
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding View}" Value="{x:Static vm:StatsView.Games}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
+        </Button>
+        <Button Grid.Column="1" Text="{l:T Stats_Days}" Style="{StaticResource Filter}" Command="{Binding SelectViewCommand}" CommandParameter="{x:Static vm:StatsView.Days}">
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding View}" Value="{x:Static vm:StatsView.Days}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
+        </Button>
+        <Button Grid.Column="2" Text="{l:T Stats_Weeks}" Style="{StaticResource Filter}" Command="{Binding SelectViewCommand}" CommandParameter="{x:Static vm:StatsView.Weeks}">
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding View}" Value="{x:Static vm:StatsView.Weeks}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
+        </Button>
+      </Grid>
     </Border>
-    <VerticalStackLayout Grid.Row="2" Spacing="4">
-      <Grid ColumnDefinitions="*,Auto"><Label Text="JOCURILE TALE" Style="{StaticResource Eyebrow}" FontSize="10" VerticalOptions="Center" /><Button Grid.Column="1" Text="Actualizează ↻" Command="{Binding ReloadCommand}" Style="{StaticResource Quiet}" FontSize="12" Padding="8,10" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" /></Grid>
-      <Label Style="{StaticResource Error}" /><ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
-    </VerticalStackLayout>
-    <CollectionView Grid.Row="3" ItemsSource="{Binding Games}" SelectionMode="None">
+    <Label Grid.Row="2" Style="{StaticResource Error}" />
+
+    <CollectionView Grid.Row="3" IsVisible="{Binding IsGames}" ItemsSource="{Binding Games}" SelectionMode="None">
+      <CollectionView.Header>
+        <Border Style="{StaticResource Card}" Padding="20">
+          <VerticalStackLayout Spacing="12">
+            <Label Text="{l:T Stats_Total}" Style="{StaticResource Eyebrow}" />
+            <Label Text="{Binding TotalTime}" FontFamily="Display" FontSize="32" />
+            <BoxView Style="{StaticResource Divider}" />
+            <Grid ColumnDefinitions="*,Auto"><Label Text="{l:T Stats_GameCount}" Style="{StaticResource Caption}" /><Label Grid.Column="1" Text="{Binding GameCount}" Style="{StaticResource Data}" /></Grid>
+          </VerticalStackLayout>
+        </Border>
+      </CollectionView.Header>
       <CollectionView.EmptyView>
         <VerticalStackLayout Spacing="14" Padding="0,28">
-          <Image Source="history_empty.png" WidthRequest="72" HeightRequest="72" HorizontalOptions="Start" />
-          <Label Text="Încă nu ai sesiuni înregistrate" Style="{StaticResource SectionTitle}" />
-          <Label Text="Asociază o aplicație, pornește monitorizarea și joacă. Timpul înregistrat va apărea aici." Style="{StaticResource Subtitle}" />
+          <Image Source="history_empty.png" WidthRequest="72" HeightRequest="72" HorizontalOptions="Start" AutomationProperties.IsInAccessibleTree="False" />
+          <Label Text="{l:T Stats_EmptyTitle}" Style="{StaticResource SectionTitle}" />
+          <Label Text="{l:T Stats_EmptyText}" Style="{StaticResource Subtitle}" />
         </VerticalStackLayout>
       </CollectionView.EmptyView>
       <CollectionView.ItemTemplate>
@@ -45,7 +61,50 @@
           </VerticalStackLayout>
         </DataTemplate>
       </CollectionView.ItemTemplate>
-      <CollectionView.Footer><Label Text="Timp local, în toate modurile de vizibilitate. Steam gestionează separat orele din cont." Style="{StaticResource Caption}" Margin="0,24,0,16" /></CollectionView.Footer>
+      <CollectionView.Footer><Label Text="{l:T Stats_Note}" Style="{StaticResource Caption}" Margin="0,24,0,16" /></CollectionView.Footer>
+    </CollectionView>
+
+    <CollectionView Grid.Row="3" IsVisible="{Binding IsPeriods}" ItemsSource="{Binding Sessions}" SelectionMode="None">
+      <CollectionView.Header>
+        <VerticalStackLayout Spacing="18" Padding="0,0,0,6">
+          <Border Style="{StaticResource Card}" Padding="14,14,14,10">
+            <VerticalStackLayout Spacing="10">
+              <Grid ColumnDefinitions="48,*,48" ColumnSpacing="4">
+                <Button Text="‹" FontSize="26" Padding="0" Style="{StaticResource Quiet}" Command="{Binding OlderCommand}" IsEnabled="{Binding CanGoBack}" SemanticProperties.Description="{l:T Stats_Older}" />
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                  <Label Text="{Binding WindowTitle}" FontFamily="BarlowSemiBold" HorizontalTextAlignment="Center" />
+                  <Label Text="{Binding WindowTotal}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+                <Button Grid.Column="2" Text="›" FontSize="26" Padding="0" Style="{StaticResource Quiet}" Command="{Binding NewerCommand}" IsEnabled="{Binding CanGoForward}" SemanticProperties.Description="{l:T Stats_Newer}" />
+              </Grid>
+              <views:PlaytimeChart Bars="{Binding Bars}" SelectedBar="{Binding SelectedBar}" SelectCommand="{Binding SelectBarCommand}" />
+            </VerticalStackLayout>
+          </Border>
+          <VerticalStackLayout Spacing="4">
+            <Label Text="{Binding SelectedTitle}" Style="{StaticResource SectionTitle}" />
+            <Label Text="{Binding SelectedTotal}" Style="{StaticResource Subtitle}" />
+          </VerticalStackLayout>
+        </VerticalStackLayout>
+      </CollectionView.Header>
+      <CollectionView.EmptyView><Label Text="{l:T Stats_NoSessions}" Style="{StaticResource Subtitle}" Margin="0,12" /></CollectionView.EmptyView>
+      <CollectionView.ItemTemplate>
+        <DataTemplate x:DataType="vm:SessionRowViewModel">
+          <VerticalStackLayout Spacing="0">
+            <BoxView Style="{StaticResource Divider}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,12" MinimumHeightRequest="72">
+              <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                <Label Text="{Binding DisplayName}" FontFamily="BarlowSemiBold" FontSize="16" MaxLines="2" LineBreakMode="TailTruncation" />
+                <Label Text="{Binding Duration}" FontSize="14" />
+                <Label Text="{Binding FullRange}" Style="{StaticResource Caption}" />
+                <Label Text="{l:T Stats_Active}" IsVisible="{Binding IsActive}" Style="{StaticResource Caption}" TextColor="{AppThemeBinding Light=#4D6C21, Dark=#B6DA7A}" />
+              </VerticalStackLayout>
+              <Button Grid.Column="1" Text="{l:T Delete}" IsVisible="{Binding CanDelete}" Style="{StaticResource Quiet}" TextColor="{AppThemeBinding Light=#AD3044, Dark=#F3A1AA}" FontSize="13" Padding="8,10" VerticalOptions="Center"
+                      Command="{Binding DeleteSessionCommand, Source={RelativeSource AncestorType={x:Type vm:StatsViewModel}}, x:DataType=vm:StatsViewModel}" CommandParameter="{Binding .}" SemanticProperties.Description="{Binding DeleteDescription}" />
+            </Grid>
+          </VerticalStackLayout>
+        </DataTemplate>
+      </CollectionView.ItemTemplate>
+      <CollectionView.Footer><Label Text="{l:T Stats_SplitNote}" Style="{StaticResource Caption}" Margin="0,20,0,16" /></CollectionView.Footer>
     </CollectionView>
   </Grid>
 </ContentPage>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Replaces MAUI's default colors. They set the status bar behind pages with a title bar, plus switches and radio buttons. -->
+<resources>
+  <color name="colorPrimary">#F3F6F8</color>
+  <color name="colorPrimaryDark">#F3F6F8</color>
+  <color name="colorAccent">#166D91</color>
+</resources>

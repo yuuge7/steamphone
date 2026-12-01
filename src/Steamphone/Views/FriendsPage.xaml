@@ -2,14 +2,15 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Steamphone.ViewModels"
-             x:Class="Steamphone.Views.FriendsPage" x:DataType="vm:FriendsViewModel" Title="Prieteni">
+             xmlns:l="clr-namespace:Steamphone.Services"
+             x:Class="Steamphone.Views.FriendsPage" x:DataType="vm:FriendsViewModel" Title="{l:T Tab_Friends}">
   <Grid>
     <Grid x:Name="RosterLayout" Padding="24,20,24,0" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="12" MaximumWidthRequest="720" HorizontalOptions="Fill">
       <VerticalStackLayout x:Name="RosterHeading" Spacing="14">
         <Grid ColumnDefinitions="*,Auto">
           <VerticalStackLayout Spacing="3">
-            <Label x:Name="CommunityEyebrow" Text="COMUNITATEA TA" Style="{StaticResource Eyebrow}" />
-            <Label Text="Prieteni" Style="{StaticResource Title}" />
+            <Label x:Name="CommunityEyebrow" Text="{l:T Friends_Eyebrow}" Style="{StaticResource Eyebrow}" />
+            <Label Text="{l:T Tab_Friends}" Style="{StaticResource Title}" />
           </VerticalStackLayout>
           <Border Grid.Column="1" Style="{StaticResource StatusBadge}" VerticalOptions="Center">
             <HorizontalStackLayout Spacing="6">
@@ -23,43 +24,43 @@
         <Label x:Name="CompactSummary" Text="{Binding CountsSummary}" Style="{StaticResource Caption}" IsVisible="False" />
         <Border x:Name="StatsStrip" Style="{StaticResource Card}" Padding="14,12">
           <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-            <HorizontalStackLayout Spacing="6"><Ellipse Fill="{AppThemeBinding Light=#608732, Dark=#B6DA7A}" WidthRequest="6" HeightRequest="6" VerticalOptions="Center" /><Label Text="{Binding PlayingCount}" FontFamily="BarlowSemiBold" /><Label Text="în joc" Style="{StaticResource Caption}" VerticalOptions="Center" /></HorizontalStackLayout>
-            <HorizontalStackLayout Grid.Column="1" Spacing="6" HorizontalOptions="Center"><Ellipse Fill="{AppThemeBinding Light=#166D91, Dark=#73C7E8}" WidthRequest="6" HeightRequest="6" VerticalOptions="Center" /><Label Text="{Binding OnlineCount}" FontFamily="BarlowSemiBold" /><Label Text="online" Style="{StaticResource Caption}" VerticalOptions="Center" /></HorizontalStackLayout>
-            <HorizontalStackLayout Grid.Column="2" Spacing="5" HorizontalOptions="End"><Label Text="{Binding FriendCount}" FontFamily="BarlowSemiBold" /><Label Text="prieteni" Style="{StaticResource Caption}" VerticalOptions="Center" /></HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="6"><Ellipse Fill="{AppThemeBinding Light=#608732, Dark=#B6DA7A}" WidthRequest="6" HeightRequest="6" VerticalOptions="Center" /><Label Text="{Binding PlayingCount}" FontFamily="BarlowSemiBold" /><Label Text="{l:T Friends_WordPlaying}" Style="{StaticResource Caption}" VerticalOptions="Center" /></HorizontalStackLayout>
+            <HorizontalStackLayout Grid.Column="1" Spacing="6" HorizontalOptions="Center"><Ellipse Fill="{AppThemeBinding Light=#166D91, Dark=#73C7E8}" WidthRequest="6" HeightRequest="6" VerticalOptions="Center" /><Label Text="{Binding OnlineCount}" FontFamily="BarlowSemiBold" /><Label Text="{l:T Friends_WordOnline}" Style="{StaticResource Caption}" VerticalOptions="Center" /></HorizontalStackLayout>
+            <HorizontalStackLayout Grid.Column="2" Spacing="5" HorizontalOptions="End"><Label Text="{Binding FriendCount}" FontFamily="BarlowSemiBold" /><Label Text="{Binding FriendCountLabel}" Style="{StaticResource Caption}" VerticalOptions="Center" /></HorizontalStackLayout>
           </Grid>
         </Border>
       </VerticalStackLayout>
       <Border Grid.Row="1" Style="{StaticResource Input}" Padding="0">
-        <SearchBar Placeholder="Caută un prieten sau un joc" Text="{Binding Search}" SemanticProperties.Description="Caută prieteni după nume sau joc" />
+        <SearchBar Placeholder="{l:T Friends_Search}" Text="{Binding Search}" SemanticProperties.Description="{l:T Friends_SearchDescription}" />
       </Border>
       <Border Grid.Row="2" Style="{StaticResource SegmentedControl}">
       <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="3">
-        <Button Text="Toți" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="Toți">
-          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="Toți"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
+        <Button Text="{l:T Filter_All}" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:FriendFilter.All}">
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.All}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
         </Button>
-        <Button Grid.Column="1" Text="În joc" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="În joc">
-          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="În joc"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E6EEDC, Dark=#2C392C}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#4D6C21, Dark=#B6DA7A}" /></DataTrigger></Button.Triggers>
+        <Button Grid.Column="1" Text="{l:T Filter_Playing}" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:FriendFilter.Playing}">
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.Playing}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E6EEDC, Dark=#2C392C}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#4D6C21, Dark=#B6DA7A}" /></DataTrigger></Button.Triggers>
         </Button>
-        <Button Grid.Column="2" Text="Online" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="Online">
-          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="Online"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
+        <Button Grid.Column="2" Text="{l:T Filter_Online}" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:FriendFilter.Online}">
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.Online}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
         </Button>
-        <Button Grid.Column="3" Text="Offline" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="Offline">
-          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="Offline"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E0E7EC, Dark=#2A3947}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#162637, Dark=#EFF4F8}" /></DataTrigger></Button.Triggers>
+        <Button Grid.Column="3" Text="{l:T Filter_Offline}" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:FriendFilter.Offline}">
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.Offline}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E0E7EC, Dark=#2A3947}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#162637, Dark=#EFF4F8}" /></DataTrigger></Button.Triggers>
         </Button>
       </Grid>
       </Border>
       <VerticalStackLayout Grid.Row="3" Spacing="6">
         <Grid ColumnDefinitions="*,48" ColumnSpacing="8">
           <Label Text="{Binding LoadMessage}" Style="{StaticResource Caption}" VerticalOptions="Center" MaxLines="2" SemanticProperties.Description="{Binding LoadMessage}" />
-          <Button Grid.Column="1" Text="↻" FontSize="24" Style="{StaticResource Quiet}" Padding="0" Command="{Binding RetryLoadCommand}" IsVisible="{Binding CanRetryLoad}" SemanticProperties.Description="Reîncarcă prietenii și detaliile lipsă" />
+          <Button Grid.Column="1" Text="↻" FontSize="24" Style="{StaticResource Quiet}" Padding="0" Command="{Binding RetryLoadCommand}" IsVisible="{Binding CanRetryLoad}" SemanticProperties.Description="{l:T Friends_Reload}" />
         </Grid>
         <ProgressBar Progress="{Binding LoadFraction}" IsVisible="{Binding IsWaiting}" ProgressColor="{AppThemeBinding Light=#166D91, Dark=#73C7E8}" BackgroundColor="{AppThemeBinding Light=#DCE5EB, Dark=#263746}" HeightRequest="3" />
       </VerticalStackLayout>
       <CollectionView x:Name="Roster" Grid.Row="4" ItemsSource="{Binding Friends}" SelectionMode="None" Scrolled="OnRosterScrolled" ItemSizingStrategy="MeasureAllItems">
         <CollectionView.Header>
           <VerticalStackLayout Spacing="8">
-            <Button Text="Conectează Steam" Command="{Binding ConnectCommand}" IsVisible="{Binding ShowConnect}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
-            <Button Text="Schimbă modul din Acasă" Command="{Binding GoHomeCommand}" IsVisible="{Binding IsLocalOnly}" Style="{StaticResource Secondary}" />
+            <Button Text="{l:T Friends_Connect}" Command="{Binding ConnectCommand}" IsVisible="{Binding ShowConnect}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+            <Button Text="{l:T Friends_ChangeMode}" Command="{Binding GoHomeCommand}" IsVisible="{Binding IsLocalOnly}" Style="{StaticResource Secondary}" />
             <Label Style="{StaticResource Error}" />
           </VerticalStackLayout>
         </CollectionView.Header>
@@ -90,16 +91,17 @@
                 </Border>
                 <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
                   <Label Text="{Binding Friend.Name}" FontFamily="BarlowSemiBold" FontSize="16" LineBreakMode="TailTruncation" MaxLines="1" />
-                  <Label Text="{Binding Friend.Activity}" FontSize="13" MaxLines="2" TextColor="{AppThemeBinding Light=#64798A, Dark=#96A8B9}">
+                  <Label Text="{Binding Activity}" FontSize="13" MaxLines="2" TextColor="{AppThemeBinding Light=#64798A, Dark=#96A8B9}">
                     <Label.Triggers>
                       <DataTrigger TargetType="Label" Binding="{Binding Friend.IsOnline}" Value="True"><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#73C7E8}" /></DataTrigger>
                       <DataTrigger TargetType="Label" Binding="{Binding Friend.IsPlaying}" Value="True"><Setter Property="TextColor" Value="{AppThemeBinding Light=#4D6C21, Dark=#B6DA7A}" /></DataTrigger>
                     </Label.Triggers>
                   </Label>
-                  <Label Text="{Binding Friend.SecondaryActivity}" IsVisible="{Binding HasSecondaryActivity}" Style="{StaticResource Caption}" FontSize="11" MaxLines="2" LineBreakMode="TailTruncation" />
+                  <Label Text="{Binding SecondaryActivity}" IsVisible="{Binding HasSecondaryActivity}" Style="{StaticResource Caption}" FontSize="11" MaxLines="2" LineBreakMode="TailTruncation" />
+                  <Label Text="{l:T Alert_On}" IsVisible="{Binding HasAlert}" Style="{StaticResource Caption}" FontSize="11" />
                 </VerticalStackLayout>
                 <Button Grid.Column="2" Text="›" FontFamily="Barlow" FontSize="26" Padding="0" Style="{StaticResource Quiet}" WidthRequest="48"
-                        Command="{Binding OpenFriendCommand, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}" CommandParameter="{Binding .}" SemanticProperties.Description="{Binding Friend.Name, StringFormat='Vezi activitatea și profilul lui {0}'}" />
+                        Command="{Binding OpenFriendCommand, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}" CommandParameter="{Binding .}" SemanticProperties.Description="{Binding OpenDescription}" />
                 <Grid.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenFriendCommand, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}" CommandParameter="{Binding .}" /></Grid.GestureRecognizers>
               </Grid>
               <BoxView Style="{StaticResource Divider}" Margin="60,0,0,0" />
@@ -109,9 +111,9 @@
       </CollectionView>
       <Border Grid.Row="5" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light=#E9EFF3, Dark=#17232F}" StrokeShape="RoundRectangle 12,12,0,0" Padding="4,0">
       <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
-        <Button Text="Magazin ↗" Command="{Binding OpenStoreCommand}" Style="{StaticResource Quiet}" FontSize="12" Padding="4,10" />
-        <Button Grid.Column="1" Text="Jocurile mele ↗" Command="{Binding OpenLibraryCommand}" Style="{StaticResource Quiet}" FontSize="12" Padding="4,10" />
-        <Button Grid.Column="2" Text="Profilul meu ↗" Command="{Binding OpenProfileCommand}" Style="{StaticResource Quiet}" FontSize="12" Padding="4,10" />
+        <Button Text="{l:T Friends_Store}" Command="{Binding OpenStoreCommand}" Style="{StaticResource Quiet}" FontSize="12" Padding="4,10" />
+        <Button Grid.Column="1" Text="{l:T Friends_Library}" Command="{Binding OpenLibraryCommand}" Style="{StaticResource Quiet}" FontSize="12" Padding="4,10" />
+        <Button Grid.Column="2" Text="{l:T Friends_Profile}" Command="{Binding OpenProfileCommand}" Style="{StaticResource Quiet}" FontSize="12" Padding="4,10" />
       </Grid>
       </Border>
     </Grid>
@@ -121,8 +123,8 @@
       <Border Grid.Row="1" Stroke="{AppThemeBinding Light=#DBE4EA, Dark=#334756}" StrokeShape="RoundRectangle 24,24,0,0" BackgroundColor="{AppThemeBinding Light=#F3F6F8, Dark=#141E29}" Padding="24,12,24,20" MaximumWidthRequest="680" MaximumHeightRequest="650" HorizontalOptions="Fill" VerticalOptions="End">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
           <Grid ColumnDefinitions="*,48">
-            <VerticalStackLayout Spacing="6" VerticalOptions="Center"><BoxView Color="#667C8F" HeightRequest="4" WidthRequest="32" HorizontalOptions="Start" /><Label Text="PROFIL STEAM" Style="{StaticResource Eyebrow}" /></VerticalStackLayout>
-            <Button Grid.Column="1" Text="×" Style="{StaticResource Quiet}" FontSize="26" Padding="0" Command="{Binding CloseFriendCommand}" SemanticProperties.Description="Închide profilul prietenului" />
+            <VerticalStackLayout Spacing="6" VerticalOptions="Center"><BoxView Color="#667C8F" HeightRequest="4" WidthRequest="32" HorizontalOptions="Start" /><Label Text="{l:T Profile_Eyebrow}" Style="{StaticResource Eyebrow}" /></VerticalStackLayout>
+            <Button Grid.Column="1" Text="×" Style="{StaticResource Quiet}" FontSize="26" Padding="0" Command="{Binding CloseFriendCommand}" SemanticProperties.Description="{l:T Profile_Close}" />
           </Grid>
           <ScrollView Grid.Row="1">
             <VerticalStackLayout Spacing="18" Padding="0,0,0,8">
@@ -132,26 +134,35 @@
                 </Border>
                 <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
                   <Label Text="{Binding SelectedFriend.Friend.Name}" FontFamily="Display" FontSize="28" MaxLines="2" LineBreakMode="TailTruncation" />
-                  <Label Text="{Binding SelectedFriend.Friend.Activity}" FontSize="14" TextColor="{AppThemeBinding Light=#166D91, Dark=#73C7E8}" />
+                  <Label Text="{Binding SelectedFriend.Activity}" FontSize="14" TextColor="{AppThemeBinding Light=#166D91, Dark=#73C7E8}" />
                 </VerticalStackLayout>
               </Grid>
-              <Label Text="{Binding SelectedFriend.Friend.SecondaryActivity}" IsVisible="{Binding SelectedFriend.HasSecondaryActivity}" Style="{StaticResource Subtitle}" />
+              <Label Text="{Binding SelectedFriend.SecondaryActivity}" IsVisible="{Binding SelectedFriend.HasSecondaryActivity}" Style="{StaticResource Subtitle}" />
               <Border IsVisible="{Binding HasGameArtwork}" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="0">
                 <Image Source="{Binding GameArtwork}" Aspect="AspectFit" HeightRequest="150" BackgroundColor="#192A38" />
               </Border>
-              <Button Text="Vezi jocul în magazin ↗" Command="{Binding OpenSelectedGameCommand}" IsVisible="{Binding SelectedFriend.HasStoreGame}" Style="{StaticResource Secondary}" />
+              <Button Text="{l:T Profile_StoreGame}" Command="{Binding OpenSelectedGameCommand}" IsVisible="{Binding SelectedFriend.HasStoreGame}" Style="{StaticResource Secondary}" />
               <BoxView Style="{StaticResource Divider}" />
-              <Label Text="Despre acest prieten" Style="{StaticResource SectionTitle}" />
+              <VerticalStackLayout Spacing="5">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                  <Label Text="{l:T Alert_Title}" FontFamily="BarlowSemiBold" VerticalOptions="Center" />
+                  <Switch Grid.Column="1" IsToggled="{Binding AlertEnabled}" IsEnabled="{Binding AlertReady}" SemanticProperties.Description="{l:T Alert_Title}" />
+                </Grid>
+                <Label Text="{l:T Alert_Text}" Style="{StaticResource Caption}" />
+                <Label Text="{Binding AlertMessage}" IsVisible="{Binding HasAlertMessage}" Style="{StaticResource Caption}" TextColor="{AppThemeBinding Light=#91601B, Dark=#DFBB7A}" />
+              </VerticalStackLayout>
+              <BoxView Style="{StaticResource Divider}" />
+              <Label Text="{l:T Profile_About}" Style="{StaticResource SectionTitle}" />
               <ActivityIndicator IsRunning="{Binding ProfileLoading}" IsVisible="{Binding ProfileLoading}" HorizontalOptions="Start" />
               <Label Text="{Binding ProfileName}" IsVisible="{Binding HasProfileName}" FontFamily="BarlowSemiBold" />
               <Label Text="{Binding ProfileLocation}" IsVisible="{Binding HasProfileLocation}" Style="{StaticResource Subtitle}" />
               <Label Text="{Binding ProfileMemberSince}" IsVisible="{Binding HasProfileMemberSince}" Style="{StaticResource Subtitle}" />
               <Label Text="{Binding ProfileMessage}" Style="{StaticResource Subtitle}" />
-              <Button Text="Reîncarcă detaliile" Command="{Binding RetryProfileCommand}" Style="{StaticResource Quiet}" IsEnabled="{Binding ProfileLoading, Converter={StaticResource Not}}" />
+              <Button Text="{l:T Profile_Reload}" Command="{Binding RetryProfileCommand}" Style="{StaticResource Quiet}" IsEnabled="{Binding ProfileLoading, Converter={StaticResource Not}}" />
               <Label Text="{Binding SelectedFriend.Friend.SteamId, StringFormat='STEAM ID  {0}'}" Style="{StaticResource Data}" FontSize="10" />
             </VerticalStackLayout>
           </ScrollView>
-          <Button Grid.Row="2" Text="Deschide profilul Steam ↗" Command="{Binding OpenSelectedProfileCommand}" />
+          <Button Grid.Row="2" Text="{l:T Profile_Open}" Command="{Binding OpenSelectedProfileCommand}" />
         </Grid>
       </Border>
     </Grid>

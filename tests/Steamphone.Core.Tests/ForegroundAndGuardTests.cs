@@ -41,7 +41,7 @@ public sealed class ForegroundAndGuardTests
         guard.Submit(" 12345 ");
         Assert.Equal("12345", await first);
         var retry = guard.GetDeviceCodeAsync(true);
-        Assert.Contains("incorect", shown!.Message);
+        Assert.True(shown!.PreviousCodeWrong);
         guard.Submit("67890");
         Assert.Equal("67890", await retry);
     }

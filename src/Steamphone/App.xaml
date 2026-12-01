@@ -81,6 +81,7 @@
         <Setter Property="FontSize" Value="15" />
         <Setter Property="MinimumHeightRequest" Value="50" />
         <Setter Property="Padding" Value="18,12" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
         <Setter Property="VisualStateManager.VisualStateGroups">
           <VisualStateGroupList><VisualStateGroup x:Name="CommonStates">
             <VisualState x:Name="Normal"><VisualState.Setters><Setter Property="Opacity" Value="1" /></VisualState.Setters></VisualState>
@@ -97,6 +98,7 @@
         <Setter Property="MinimumHeightRequest" Value="50" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Padding" Value="14,12" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
       </Style>
       <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource Secondary}">
         <Setter Property="BackgroundColor" Value="Transparent" />
@@ -132,7 +134,12 @@
         <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light=#64798A, Dark=#879BAC}" />
         <Setter Property="MinimumHeightRequest" Value="52" />
       </Style>
-      <Style TargetType="Switch"><Setter Property="OnColor" Value="{AppThemeBinding Light=#166D91, Dark=#73C7E8}" /></Style>
+      <!-- Android's default colors follow the phone's theme, even when the app uses the other one. -->
+      <Style TargetType="Switch">
+        <Setter Property="OnColor" Value="{AppThemeBinding Light=#166D91, Dark=#73C7E8}" />
+        <Setter Property="OffColor" Value="{AppThemeBinding Light=#8CA0B0, Dark=#536779}" />
+        <Setter Property="ThumbColor" Value="{AppThemeBinding Light=#F3F6F8, Dark=#EFF4F8}" />
+      </Style>
       <Style TargetType="RadioButton">
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light=#162637, Dark=#EFF4F8}" />
