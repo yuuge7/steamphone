@@ -77,6 +77,8 @@ public sealed class AppText
                 : elapsed.TotalDays < 1 ? Count("Hours", (long)elapsed.TotalHours) : Count("Days", (long)elapsed.TotalDays));
     }
 
+    /// <summary>Steam can send a friend before their name.</summary>
+    public string FriendName(string name) => name.Length == 0 ? this["Friend_Unnamed"] : name;
     public string Activity(SteamFriend friend) => friend.IsPlaying
         ? string.IsNullOrWhiteSpace(friend.GameName) ? Format("Friend_PlayingAppId", friend.AppId) : friend.GameName
         : this[friend.State switch

@@ -36,16 +36,16 @@
       <Border Grid.Row="2" Style="{StaticResource SegmentedControl}">
       <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="3">
         <Button Text="{l:T Filter_All}" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:FriendFilter.All}">
-          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.All}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.All}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /><Setter Property="SemanticProperties.Hint" Value="{l:T Stats_Selected}" /></DataTrigger></Button.Triggers>
         </Button>
         <Button Grid.Column="1" Text="{l:T Filter_Playing}" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:FriendFilter.Playing}">
-          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.Playing}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E6EEDC, Dark=#2C392C}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#4D6C21, Dark=#B6DA7A}" /></DataTrigger></Button.Triggers>
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.Playing}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E6EEDC, Dark=#2C392C}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#4D6C21, Dark=#B6DA7A}" /><Setter Property="SemanticProperties.Hint" Value="{l:T Stats_Selected}" /></DataTrigger></Button.Triggers>
         </Button>
         <Button Grid.Column="2" Text="{l:T Filter_Online}" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:FriendFilter.Online}">
-          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.Online}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.Online}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /><Setter Property="SemanticProperties.Hint" Value="{l:T Stats_Selected}" /></DataTrigger></Button.Triggers>
         </Button>
         <Button Grid.Column="3" Text="{l:T Filter_Offline}" Style="{StaticResource Filter}" Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:FriendFilter.Offline}">
-          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.Offline}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E0E7EC, Dark=#2A3947}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#162637, Dark=#EFF4F8}" /></DataTrigger></Button.Triggers>
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="{x:Static vm:FriendFilter.Offline}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E0E7EC, Dark=#2A3947}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#162637, Dark=#EFF4F8}" /><Setter Property="SemanticProperties.Hint" Value="{l:T Stats_Selected}" /></DataTrigger></Button.Triggers>
         </Button>
       </Grid>
       </Border>
@@ -90,7 +90,7 @@
                   </Border>
                 </Border>
                 <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                  <Label Text="{Binding Friend.Name}" FontFamily="BarlowSemiBold" FontSize="16" LineBreakMode="TailTruncation" MaxLines="1" />
+                  <Label Text="{Binding Name}" FontFamily="BarlowSemiBold" FontSize="16" LineBreakMode="TailTruncation" MaxLines="1" />
                   <Label Text="{Binding Activity}" FontSize="13" MaxLines="2" TextColor="{AppThemeBinding Light=#64798A, Dark=#96A8B9}">
                     <Label.Triggers>
                       <DataTrigger TargetType="Label" Binding="{Binding Friend.IsOnline}" Value="True"><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#73C7E8}" /></DataTrigger>
@@ -133,7 +133,7 @@
                   <Grid><Label Text="{Binding SelectedFriend.Friend.Initial}" FontFamily="Display" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" /><Image Source="{Binding SelectedFriend.Avatar}" IsVisible="{Binding SelectedFriend.HasAvatar}" Aspect="AspectFill" /></Grid>
                 </Border>
                 <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
-                  <Label Text="{Binding SelectedFriend.Friend.Name}" FontFamily="Display" FontSize="28" MaxLines="2" LineBreakMode="TailTruncation" />
+                  <Label Text="{Binding SelectedFriend.Name}" FontFamily="Display" FontSize="28" MaxLines="2" LineBreakMode="TailTruncation" />
                   <Label Text="{Binding SelectedFriend.Activity}" FontSize="14" TextColor="{AppThemeBinding Light=#166D91, Dark=#73C7E8}" />
                 </VerticalStackLayout>
               </Grid>

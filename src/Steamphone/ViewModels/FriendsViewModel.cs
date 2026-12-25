@@ -162,9 +162,14 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
         {
             if (rows.TryGetValue(friend.SteamId, out var row))
             {
-                if (SelectedFriend == row && (row.Friend.AppId != friend.AppId || row.Friend.IsPlaying != friend.IsPlaying))
-                    GameArtwork = null;
+                var gameChanged = SelectedFriend == row &&
+                    (row.Friend.AppId != friend.AppId || row.Friend.IsPlaying != friend.IsPlaying);
                 row.Update(friend);
+                if (gameChanged)
+                {
+                    GameArtwork = null;
+                    if (detailLifetime is not null) _ = LoadArtworkAsync(friend, detailLifetime.Token);
+                }
             }
             else rows[friend.SteamId] = new(friend);
         }
@@ -173,7 +178,7 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
             {
                 FriendFilter.Playing => FriendGroup.Playing, FriendFilter.Online => FriendGroup.Online, _ => FriendGroup.Offline
             }) && (query.Length == 0 ||
-             x.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+             Text.FriendName(x.Name).Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
              Text.Activity(x).Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
              x.RichActivity.Contains(query, StringComparison.CurrentCultureIgnoreCase))).Select(x => rows[x.SteamId]).ToArray();
         string? previousSection = null;
@@ -356,17 +361,31 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
     }
     private async Task SaveAlertAsync(ulong id, bool value)
     {
+        var saved = false;
         try
         {
             AlertMessage = "";
-            if (steam.AccountId is not (> 0 and var account)) return;
+            if (steam.AccountId is not (> 0 and var account)) { ShowSavedAlert(id, !value); return; }
             await database.SetFriendAlertAsync(account, id, value);
+            saved = true;
             await LoadAlertsAsync();
             if (!value) return;
             if (OperatingSystem.IsAndroidVersionAtLeast(33)) await Permissions.RequestAsync<Permissions.PostNotifications>();
             if (!device.NotificationsAllowed && SelectedFriend?.Friend.SteamId == id) AlertMessage = Text["Alert_NotificationsOff"];
         }
-        catch (Exception ex) { AlertMessage = Text.Error(ex); }
+        catch (Exception ex)
+        {
+            if (!saved) ShowSavedAlert(id, !value);
+            if (SelectedFriend?.Friend.SteamId == id) AlertMessage = Text.Error(ex);
+        }
+    }
+    // The switch must not show a choice that was not saved.
+    private void ShowSavedAlert(ulong id, bool value)
+    {
+        if (SelectedFriend?.Friend.SteamId != id) return;
+        loadingAlert = true;
+        AlertEnabled = value;
+        loadingAlert = false;
     }
     private async Task LoadProfileAsync(ulong id, CancellationToken token)
     {
@@ -395,9 +414,11 @@ public partial class FriendsViewModel(SteamConnection steam, AppDatabase databas
         try
         {
             var path = await images.GetGameHeaderAsync(friend.AppId, token);
-            if (!token.IsCancellationRequested) GameArtwork = path;
+            // The friend may have changed games during the download.
+            if (!token.IsCancellationRequested && SelectedFriend?.Friend is { IsPlaying: true } current && current.AppId == friend.AppId)
+                GameArtwork = path;
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException) { }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or OperationCanceledException) { }
     }
     [RelayCommand] private void CloseFriend()
     {
@@ -441,9 +462,10 @@ public partial class FriendRowViewModel(SteamFriend friend) : ObservableObject
     private DateTime retryAfter;
     public bool HasAvatar => Avatar is not null;
     public bool HasSection => Section.Length > 0;
+    public string Name => AppText.Current.FriendName(Friend.Name);
     public string Activity => AppText.Current.Activity(Friend);
     public string SecondaryActivity => AppText.Current.SecondaryActivity(Friend, DateTime.UtcNow);
-    public string OpenDescription => AppText.Current.Format("Friends_OpenDescription", Friend.Name);
+    public string OpenDescription => AppText.Current.Format("Friends_OpenDescription", Name);
     public bool HasSecondaryActivity => SecondaryActivity.Length > 0;
     public bool HasStoreGame => Friend.IsPlaying && Friend.AppId > 0;
     public bool CanLoadAvatar => !loading && !HasAvatar && Friend.AvatarHash is not null &&
@@ -453,6 +475,7 @@ public partial class FriendRowViewModel(SteamFriend friend) : ObservableObject
         if (Friend == value) return;
         if (Friend.AvatarHash != value.AvatarHash) Avatar = null;
         Friend = value;
+        OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(Activity));
         OnPropertyChanged(nameof(SecondaryActivity));
         OnPropertyChanged(nameof(OpenDescription));

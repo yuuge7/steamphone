@@ -52,6 +52,8 @@ public static class AndroidNotifications
     public static void UpdateMonitoring(Context context, string text) =>
         Manager(context).Notify(MonitoringId, Monitoring(context, text));
 
+    public static void CancelMonitoring(Context context) => Manager(context).Cancel(MonitoringId);
+
     public static void ShowRestartReminder(Context context)
     {
         // Tapping a notification allows its action to start a foreground service.
@@ -76,7 +78,7 @@ public static class AndroidNotifications
         generic.SetContentTitle("Steamphone");
         generic.SetContentText(text["Alert_Hidden"]);
         using var builder = Create(context, FriendChannel, "Friends", NotificationImportance.Default);
-        builder.SetContentTitle(alert.FriendName);
+        builder.SetContentTitle(text.FriendName(alert.FriendName));
         builder.SetContentText(alert.Game is null ? text["Alert_Playing"] : text.Format("Alert_PlayingGame", alert.Game));
         builder.SetContentIntent(OpenApp(context));
         builder.SetAutoCancel(true);

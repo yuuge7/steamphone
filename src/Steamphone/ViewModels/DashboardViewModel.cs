@@ -16,6 +16,7 @@ public partial class DashboardViewModel : BaseViewModel
     private readonly SteamGameCatalog catalog;
     private readonly SemaphoreSlim settingsGate = new(1, 1);
     private bool loading;
+    private int pendingSaves;
     private CancellationTokenSource? titleLifetime;
     private uint titleAppId;
     private string? title;
@@ -152,10 +153,17 @@ public partial class DashboardViewModel : BaseViewModel
 
     public override Task RefreshAsync() => PerformAsync(async () =>
     {
+        // A choice made while this waits is newer than the stored one, so let its save finish first.
+        AppSettings settings;
+        do
+        {
+            await settingsGate.WaitAsync();
+            try { settings = await database.GetSettingsAsync(); }
+            finally { settingsGate.Release(); }
+        } while (pendingSaves > 0);
         loading = true;
         try
         {
-            var settings = await database.GetSettingsAsync();
             Choice<BaseStatus>[] choices = [.. Enum.GetValues<BaseStatus>().Select(x => new Choice<BaseStatus>(x, Text.Status(x)))];
             // A new list clears the picker's selection, so replace it only when the language changes.
             if (!Statuses.SequenceEqual(choices)) Statuses = choices;
@@ -180,13 +188,14 @@ public partial class DashboardViewModel : BaseViewModel
     }
     private async Task SaveStatusAsync(BaseStatus value)
     {
+        pendingSaves++;
         await settingsGate.WaitAsync();
         try
         {
             await database.UpdateSettingsAsync(settings => settings.DefaultStatus = value);
         }
         catch (Exception ex) { ShowError(ex); }
-        finally { settingsGate.Release(); }
+        finally { pendingSaves--; settingsGate.Release(); }
     }
     partial void OnSelectedVisibilityChanged(VisibilityMode value)
     {
@@ -201,6 +210,7 @@ public partial class DashboardViewModel : BaseViewModel
     }
     private async Task SaveVisibilityAsync(VisibilityMode value)
     {
+        pendingSaves++;
         await settingsGate.WaitAsync();
         PrivacySaving = true;
         Error = "";
@@ -208,11 +218,12 @@ public partial class DashboardViewModel : BaseViewModel
         catch (Exception ex)
         {
             Error = Text.Format("Home_ModeNotSaved", Text.Error(ex));
+            var saved = await database.GetSettingsAsync();
             loading = true;
-            try { SelectedVisibility = (await database.GetSettingsAsync()).Visibility; }
+            try { SelectedVisibility = saved.Visibility; }
             finally { loading = false; }
         }
-        finally { PrivacySaving = false; settingsGate.Release(); }
+        finally { PrivacySaving = false; pendingSaves--; settingsGate.Release(); }
     }
     [RelayCommand] private Task OpenSettingsAsync() => Shell.Current.GoToAsync("//settings");
     [RelayCommand] private Task OpenFriendsAsync() => Shell.Current.GoToAsync("//friends");

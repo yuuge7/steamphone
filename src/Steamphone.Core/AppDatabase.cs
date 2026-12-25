@@ -6,7 +6,8 @@ public sealed class AppDatabase
 {
     static AppDatabase() => SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_e_sqlite3());
     private readonly SQLiteAsyncConnection connection;
-    private readonly Lazy<Task> initialize;
+    private readonly object initializeSync = new();
+    private Task? initialization;
     private readonly SemaphoreSlim settingsGate = new(1, 1);
     private long configurationRevision;
     public long ConfigurationRevision => Interlocked.Read(ref configurationRevision);
@@ -21,7 +22,16 @@ public sealed class AppDatabase
     {
         connection = new SQLiteAsyncConnection(path, SQLiteOpenFlags.ReadWrite |
             SQLiteOpenFlags.Create | SQLiteOpenFlags.FullMutex);
-        initialize = new Lazy<Task>(InitializeAsync);
+    }
+
+    // A failure such as full storage can pass, so the next call tries again instead of failing until the app restarts.
+    private Task EnsureInitializedAsync()
+    {
+        lock (initializeSync)
+        {
+            if (initialization is null or { IsFaulted: true } or { IsCanceled: true }) initialization = InitializeAsync();
+            return initialization;
+        }
     }
 
     private async Task InitializeAsync()
@@ -38,23 +48,23 @@ public sealed class AppDatabase
 
     public async Task<List<AppMapping>> GetMappingsAsync()
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         return await connection.Table<AppMapping>().OrderBy(x => x.DisplayName).ToListAsync();
     }
 
     public async Task<List<SteamGameTitle>> GetSteamGameTitlesAsync()
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         return await connection.Table<SteamGameTitle>().ToListAsync();
     }
     public async Task<SteamGameTitle?> GetSteamGameTitleAsync(uint appId)
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         return await connection.FindAsync<SteamGameTitle>(appId);
     }
     public async Task SaveSteamGameTitleAsync(SteamGameTitle title)
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         await connection.InsertOrReplaceAsync(title);
     }
 
@@ -64,21 +74,21 @@ public sealed class AppDatabase
             throw new AppException(AppError.SelectApp);
         if (mapping.SteamAppId is <= 0 or > uint.MaxValue)
             throw new AppException(AppError.InvalidAppId);
-        await initialize.Value;
+        await EnsureInitializedAsync();
         await connection.InsertOrReplaceAsync(mapping);
         NotifyConfigurationChanged();
     }
 
     public async Task DeleteMappingAsync(string packageName)
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         await connection.DeleteAsync<AppMapping>(packageName);
         NotifyConfigurationChanged();
     }
 
     public async Task<AppSettings> GetSettingsAsync()
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         return await connection.FindAsync<AppSettings>(1) ?? new AppSettings();
     }
 
@@ -107,7 +117,7 @@ public sealed class AppDatabase
     {
         if (!Enum.IsDefined(settings.Visibility) || !Enum.IsDefined(settings.DefaultStatus))
             throw new AppException(AppError.InvalidSettings);
-        await initialize.Value;
+        await EnsureInitializedAsync();
         settings.Id = 1;
         settings.PollSeconds = Math.Clamp(settings.PollSeconds, 1, 10);
         if (!GameExitDelay.AllowedSeconds.Contains(settings.ExitDelaySeconds)) settings.ExitDelaySeconds = 0;
@@ -116,21 +126,21 @@ public sealed class AppDatabase
 
     public async Task SaveSessionAsync(PlaytimeStats session)
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         await connection.InsertOrReplaceAsync(session);
     }
 
     /// <summary>Sessions that touch a UTC range, newest first. Reversed clocks count at their start.</summary>
     public async Task<List<PlaytimeStats>> GetSessionsAsync(DateTime startUtc, DateTime endUtc)
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         return await connection.QueryAsync<PlaytimeStats>("SELECT * FROM PlaytimeStats WHERE StartedUtcTicks < ? AND " +
             "MAX(StartedUtcTicks, LastObservedUtcTicks) >= ? ORDER BY StartedUtcTicks DESC", endUtc.Ticks, startUtc.Ticks);
     }
 
     public async Task<DateTime?> GetFirstSessionUtcAsync()
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         var first = await connection.Table<PlaytimeStats>().OrderBy(x => x.StartedUtcTicks).FirstOrDefaultAsync();
         return first is null ? null : new DateTime(first.StartedUtcTicks, DateTimeKind.Utc);
     }
@@ -138,7 +148,7 @@ public sealed class AppDatabase
     /// <summary>Use PlaytimeTracker.DeleteSessionAsync instead, so the active session cannot be deleted.</summary>
     internal async Task DeleteSessionAsync(string sessionId)
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         await connection.RunInTransactionAsync(db =>
         {
             db.Delete<PlaytimeStats>(sessionId);
@@ -148,14 +158,14 @@ public sealed class AppDatabase
 
     public async Task<HashSet<ulong>> GetFriendAlertsAsync(ulong accountId)
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         var account = (long)accountId;
         return (await connection.Table<FriendAlert>().Where(x => x.AccountId == account).ToListAsync())
             .Select(x => (ulong)x.FriendId).ToHashSet();
     }
     public async Task SetFriendAlertAsync(ulong accountId, ulong friendId, bool enabled)
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         var id = FriendAlert.CreateId(accountId, friendId);
         if (enabled) await connection.InsertOrReplaceAsync(new FriendAlert
         { Id = id, AccountId = (long)accountId, FriendId = (long)friendId });
@@ -163,20 +173,20 @@ public sealed class AppDatabase
     }
     public async Task ClearFriendAlertsAsync()
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         await connection.DeleteAllAsync<FriendAlert>();
     }
 
     // On process death, keep only time already checkpointed. Never count the downtime.
     public async Task RecoverSessionsAsync()
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         await connection.ExecuteAsync("UPDATE PlaytimeStats SET IsOpen = 0 WHERE IsOpen = 1");
     }
 
     public async Task<List<GameTotal>> GetTotalsAsync()
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         var sums = await connection.QueryAsync<TotalRow>(
             "SELECT PackageName, SteamAppId, MAX(DisplayName) AS DisplayName, " +
             "SUM(DurationTicks) AS DurationTicks FROM PlaytimeStats GROUP BY PackageName, SteamAppId");
@@ -192,11 +202,11 @@ public sealed class AppDatabase
         return totals.Values.OrderByDescending(x => x.DurationTicks).ThenBy(x => x.DisplayName).ToList();
     }
 
-    public async Task CloseAsync() { await initialize.Value; await connection.CloseAsync(); }
+    public async Task CloseAsync() { await EnsureInitializedAsync(); await connection.CloseAsync(); }
 
     public async Task<BackupFile> ExportAsync()
     {
-        await initialize.Value;
+        await EnsureInitializedAsync();
         var backup = new BackupFile();
         await connection.RunInTransactionAsync(db =>
         {
@@ -219,7 +229,18 @@ public sealed class AppDatabase
     public async Task<ImportSummary> ImportAsync(BackupFile backup)
     {
         BackupCodec.Validate(backup);
-        await initialize.Value;
+        // A settings change that has already read the old values must not overwrite the imported ones.
+        await settingsGate.WaitAsync();
+        int skipped;
+        try { skipped = await ImportCoreAsync(backup); }
+        finally { settingsGate.Release(); }
+        NotifyConfigurationChanged();
+        return new ImportSummary(backup.Mappings.Count, backup.Sessions.Count - skipped, skipped);
+    }
+
+    private async Task<int> ImportCoreAsync(BackupFile backup)
+    {
+        await EnsureInitializedAsync();
         var skipped = 0;
         await connection.RunInTransactionAsync(db =>
         {
@@ -229,8 +250,10 @@ public sealed class AppDatabase
                     SteamAppId = mapping.SteamAppId, Enabled = mapping.Enabled,
                     HideOnSteam = mapping.HideOnSteam || db.Find<AppMapping>(mapping.PackageName)?.HideOnSteam == true });
             var deleted = db.Table<DeletedSession>().ToList().Select(x => x.SessionId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            foreach (var session in backup.Sessions)
+            foreach (var item in backup.Sessions)
             {
+                // This app writes lowercase IDs. SQLite would treat another casing as a different session.
+                var session = item with { SessionId = item.SessionId.ToLowerInvariant() };
                 if (deleted.Contains(session.SessionId)) { skipped++; continue; }
                 var existing = db.Find<PlaytimeStats>(session.SessionId);
                 if (existing is not null && (existing.PackageName != session.PackageName || existing.SteamAppId != session.SteamAppId ||
@@ -256,8 +279,7 @@ public sealed class AppDatabase
             settings.RemindAfterReboot = backup.Settings.RemindAfterReboot ?? settings.RemindAfterReboot;
             db.InsertOrReplace(settings);
         });
-        NotifyConfigurationChanged();
-        return new ImportSummary(backup.Mappings.Count, backup.Sessions.Count - skipped, skipped);
+        return skipped;
     }
 
     public sealed class TotalRow

@@ -13,8 +13,10 @@ function planVersion({ major, minor, runNumber, runAttempt, eventName, event, re
   const number = pr ? event.pull_request?.number ?? event.number : null;
   if (pr && (!Number.isSafeInteger(number) || number < 1)) throw new Error('Invalid pull request event.');
   const version = `${major}.${minor}.${code}${pr ? `-pr.${number}` : ''}`;
+  // The actor is whoever triggered this run. A maintainer can update or reopen a Dependabot PR, so check its author too.
+  const dependabot = [actor, event.pull_request?.user?.login].includes('dependabot[bot]');
   const publish = pr
-    ? event.pull_request?.head?.repo?.full_name === repository && actor !== 'dependabot[bot]'
+    ? event.pull_request?.head?.repo?.full_name === repository && !dependabot
     : eventName === 'push' || (eventName === 'workflow_dispatch' && event.ref === 'refs/heads/main');
   const commit = pr ? event.pull_request?.head?.sha : sha;
   if (!/^[a-f0-9]{40}$/.test(commit || '')) throw new Error('A full source commit SHA is required.');
@@ -52,7 +54,7 @@ function renderChangelog(plan, commits, repository, previousTag) {
   return `# ${plan.title}\n\n## Changes\n\n${changes}\n${commits.length > 200 ? '\nAdditional commits are included in the full comparison.\n' : ''}${compare}\n## Installation\n\n` +
     `Choose the **arm64** APK for most Android phones, or **x64** for an Android emulator.\n` +
     `Android 8.0 or newer is required. APKs use the project's permanent signing certificate.\n\n` +
-    `Settings → Backup și transfer can export/import a JSON backup. Steam credentials are excluded.\n\n` +
+    `Settings → Backup and transfer can export/import a JSON backup. Steam credentials are excluded.\n\n` +
     `Android versionCode: **${plan.versionCode}**. Source: [${plan.commit.slice(0, 7)}](${url}/commit/${plan.commit}).\n`;
 }
 function checkedManifest(directory, plan) {

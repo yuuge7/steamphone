@@ -36,7 +36,7 @@ public sealed class SteamImageCache(HttpClient http, string directory)
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
             timeout.CancelAfter(DownloadTimeout);
             using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-            if (!response.IsSuccessStatusCode) return null;
+            if (!response.IsSuccessStatusCode) return File.Exists(path) ? path : null;
             if (response.Content.Headers.ContentLength > MaximumImageBytes) return null;
             if (response.Content.Headers.ContentType?.MediaType is not ("image/jpeg" or "image/png")) return null;
             temporary = Path.Combine(directory, key + "." + Guid.NewGuid().ToString("N") + ".tmp");
@@ -63,7 +63,14 @@ public sealed class SteamImageCache(HttpClient http, string directory)
         {
             return File.Exists(path) ? path : null;
         }
-        catch (HttpRequestException) when (File.Exists(path)) { return path; }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // NetworkErrorHandler covers only the request. Reading the body can also fail with Android's own exception types.
+            cancellation.ThrowIfCancellationRequested();
+            if (File.Exists(path)) return path;
+            if (ex is HttpRequestException or IOException or UnauthorizedAccessException) throw;
+            throw new HttpRequestException(HttpRequestError.ConnectionError, ex.Message, ex);
+        }
         finally
         {
             if (temporary is not null && File.Exists(temporary)) File.Delete(temporary);
@@ -71,18 +78,29 @@ public sealed class SteamImageCache(HttpClient http, string directory)
         }
     }
 
-    private static bool IsFresh(string path) => File.Exists(path) && DateTime.UtcNow - File.GetLastWriteTimeUtc(path) < TimeSpan.FromDays(7);
+    // A date far in the future means that the clock was wrong when the image was saved.
+    private static bool IsFresh(string path) => File.Exists(path) &&
+        (DateTime.UtcNow - File.GetLastWriteTimeUtc(path)).Duration() < TimeSpan.FromDays(7);
 
     private void Trim(string current)
     {
-        var images = new DirectoryInfo(directory).GetFiles("*.jpg").OrderBy(x => x.LastWriteTimeUtc).ToArray();
+        var images = new DirectoryInfo(directory).GetFiles("*.jpg").OrderBy(x => x.LastWriteTimeUtc)
+            .Select(x => (File: x, Length: LengthOf(x))).ToArray();
         var size = images.Sum(x => x.Length);
-        foreach (var image in images)
+        foreach (var (image, length) in images)
         {
             if (size <= MaximumCacheBytes) break;
             if (image.FullName == current) continue;
-            try { var length = image.Length; image.Delete(); size -= length; }
-            catch (IOException) { /* A displayed image can be temporarily locked by Android. */ }
+            try { image.Delete(); size -= length; }
+            // A displayed image can be temporarily locked by Android.
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
+    }
+
+    // Another download may have trimmed the file since it was listed.
+    private static long LengthOf(FileInfo image)
+    {
+        try { return image.Length; }
+        catch (IOException) { return 0; }
     }
 }

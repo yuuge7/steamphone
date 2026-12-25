@@ -84,9 +84,9 @@ jobs:
           SOURCE_COMMIT: ${{ steps.plan.outputs.commit }}
           SHOULD_PUBLISH: ${{ steps.plan.outputs.publish }}
           ANDROID_SIGNING_KEYSTORE: ${{ runner.temp }}/steamphone-release.keystore
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ steps.plan.outputs.publish == 'true' && secrets.ANDROID_KEY_ALIAS || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ steps.plan.outputs.publish == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+          ANDROID_KEY_PASSWORD: ${{ steps.plan.outputs.publish == 'true' && secrets.ANDROID_KEY_PASSWORD || '' }}
         run: |
           $arguments = @{
             Runtime = @('android-arm64', 'android-x64')

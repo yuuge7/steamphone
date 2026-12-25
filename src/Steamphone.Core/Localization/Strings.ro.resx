@@ -49,6 +49,7 @@
   <data name="Device_BigPicture" xml:space="preserve"><value>Big Picture</value></data>
   <data name="Friend_PlayingAppId" xml:space="preserve"><value>În joc · AppID {0}</value></data>
   <data name="Friend_Joinable" xml:space="preserve"><value>Joc accesibil prietenilor</value></data>
+  <data name="Friend_Unnamed" xml:space="preserve"><value>Prieten Steam</value></data>
   <data name="Visibility_Public" xml:space="preserve"><value>Joc vizibil</value></data>
   <data name="Visibility_Invisible" xml:space="preserve"><value>Invizibil</value></data>
   <data name="Visibility_OnlineOnly" xml:space="preserve"><value>Doar online</value></data>

@@ -91,7 +91,13 @@ public sealed class PresenceService : Service
     {
         finished.Dispose();
         if (cancellation == finished) cancellation = null;
-        if (destroyed) return;
+        if (destroyed)
+        {
+            // The run's last message may have been posted after Android removed the notification.
+            // Android ignores this if a newer service is already using it.
+            AndroidNotifications.CancelMonitoring(this);
+            return;
+        }
         if (runs.Finished() is not { } stopId)
         {
             BeginRun();

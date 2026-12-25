@@ -34,6 +34,23 @@ public sealed class AccountTests
     }
 
     [Fact]
+    public async Task ASignInThatEndsAfterTheConnectionClosedIsNotShownAsConnected()
+    {
+        await using var steam = new SteamConnection(new Credentials(), new SteamGuardBroker(), "test");
+        steam.Publish(new(ConnectionPhase.Disconnected, SteamStatus.ConnectionLost, "account"));
+        var error = Assert.Throws<AppException>(() => steam.CompleteLogOn("account"));
+        Assert.Equal(AppError.ConnectionClosed, error.Error);
+        Assert.Equal(ConnectionPhase.Disconnected, steam.State.Phase);
+    }
+
+    [Fact]
+    public void EachInstallationKeepsItsOwnLoginId()
+    {
+        Assert.Equal(SteamConnection.CreateLoginId("phone"), SteamConnection.CreateLoginId("phone"));
+        Assert.NotEqual(SteamConnection.CreateLoginId("phone"), SteamConnection.CreateLoginId("tablet"));
+    }
+
+    [Fact]
     public async Task WaitingReconnectKeepsTheFailedLoginStatus()
     {
         await using var steam = new SteamConnection(new Credentials(), new SteamGuardBroker(), "test");

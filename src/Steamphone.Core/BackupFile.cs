@@ -90,7 +90,7 @@ public static partial class BackupCodec
             ValidateGame(mapping.PackageName, mapping.DisplayName, mapping.SteamAppId);
             if (!packages.Add(mapping.PackageName)) throw new AppException(AppError.BackupDuplicateMappings);
         }
-        var sessions = new HashSet<string>(StringComparer.Ordinal);
+        var sessions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         long total = 0;
         foreach (var session in backup.Sessions)
         {
@@ -112,6 +112,6 @@ public static partial class BackupCodec
             throw new AppException(AppError.BackupGame);
     }
 
-    [GeneratedRegex(@"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*\z", RegexOptions.CultureInvariant)]
     private static partial Regex PackagePattern();
 }

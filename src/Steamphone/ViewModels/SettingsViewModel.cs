@@ -29,11 +29,22 @@ public partial class SettingsViewModel(AppDatabase database, IDeviceServices dev
     [ObservableProperty] private bool announceGameWhileInvisible;
     [ObservableProperty] private bool remindAfterReboot;
     [ObservableProperty] private bool showAlertNamesOnLockScreen;
+    private object? shownForm;
+    private AppText? shownText;
+
+    private object Form => (Theme?.Value, Language?.Value, Interval?.Value, ExitDelay?.Value, KeepConnectionWhenLocked,
+        AnnounceGameWhileInvisible, RemindAfterReboot, ShowAlertNamesOnLockScreen);
+    // An empty picker is not a choice. It is waiting for its list.
+    private bool HasUnsavedChanges => shownForm is not null && shownText == Text && Theme is not null && Language is not null &&
+        Interval is not null && ExitDelay is not null && !Form.Equals(shownForm);
 
     public override Task RefreshAsync() => PerformAsync(LoadAsync);
     private async Task LoadAsync()
     {
-        ShowSettings(await database.GetSettingsAsync());
+        var settings = await database.GetSettingsAsync();
+        // This also runs when the user returns from Android's settings. Keep choices that are not saved yet.
+        if (HasUnsavedChanges) SavedMessage = "";
+        else ShowSettings(settings);
         UsageLabel = Text[device.HasUsageAccess ? "Settings_UsageGranted" : "Settings_UsageNeeded"];
         BatteryLabel = Text[device.BatteryOptimized ? "Settings_BatteryOptimized" : "Settings_BatteryFree"];
         NotificationLabel = Text[device.NotificationsAllowed ? "Settings_NotificationsAllowed" : "Settings_NotificationsNeeded"];
@@ -60,6 +71,7 @@ public partial class SettingsViewModel(AppDatabase database, IDeviceServices dev
         AnnounceGameWhileInvisible = settings.AnnounceGameWhileInvisible;
         RemindAfterReboot = settings.RemindAfterReboot;
         ShowAlertNamesOnLockScreen = settings.ShowAlertNamesOnLockScreen;
+        (shownForm, shownText) = (Form, Text);
     }
     private static void ApplyTheme(string? theme) => Application.Current!.UserAppTheme =
         theme switch { "Dark" => AppTheme.Dark, "Light" => AppTheme.Light, _ => AppTheme.Unspecified };
@@ -79,6 +91,7 @@ public partial class SettingsViewModel(AppDatabase database, IDeviceServices dev
             settings.RemindAfterReboot = RemindAfterReboot;
             settings.ShowAlertNamesOnLockScreen = ShowAlertNamesOnLockScreen;
         });
+        shownForm = Form;
         ApplyTheme(theme.Value);
         if (RemindAfterReboot && OperatingSystem.IsAndroidVersionAtLeast(33))
             await Permissions.RequestAsync<Permissions.PostNotifications>();
@@ -112,9 +125,12 @@ public partial class SettingsViewModel(AppDatabase database, IDeviceServices dev
             Text["Backup_Import"], Text["Cancel"]);
         if (!confirmed) { BackupMessage = Text["Backup_ImportCancelled"]; return; }
         var restart = monitor.Snapshot.Running;
-        await monitoring.StopAsync();
         ImportSummary summary;
-        try { summary = await database.ImportAsync(backup); }
+        try
+        {
+            await monitoring.StopAsync();
+            summary = await database.ImportAsync(backup);
+        }
         finally { if (restart) await monitoring.StartAsync(); }
         ShowSettings(await database.GetSettingsAsync());
         ApplyTheme(Theme?.Value);

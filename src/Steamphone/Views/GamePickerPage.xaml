@@ -8,10 +8,10 @@
     <Border Style="{StaticResource SegmentedControl}">
       <Grid ColumnDefinitions="*,*" ColumnSpacing="3">
         <Button Text="{l:T Picker_Store}" Style="{StaticResource Filter}" Command="{Binding SelectSourceCommand}" CommandParameter="{x:Static vm:GameSource.Store}">
-          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Source}" Value="{x:Static vm:GameSource.Store}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Source}" Value="{x:Static vm:GameSource.Store}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /><Setter Property="SemanticProperties.Hint" Value="{l:T Stats_Selected}" /></DataTrigger></Button.Triggers>
         </Button>
         <Button Grid.Column="1" Text="{l:T Picker_Library}" Style="{StaticResource Filter}" Command="{Binding SelectSourceCommand}" CommandParameter="{x:Static vm:GameSource.Library}">
-          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Source}" Value="{x:Static vm:GameSource.Library}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /></DataTrigger></Button.Triggers>
+          <Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding Source}" Value="{x:Static vm:GameSource.Library}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCEBF2, Dark=#253C4D}" /><Setter Property="TextColor" Value="{AppThemeBinding Light=#166D91, Dark=#9DDCF3}" /><Setter Property="SemanticProperties.Hint" Value="{l:T Stats_Selected}" /></DataTrigger></Button.Triggers>
         </Button>
       </Grid>
     </Border>

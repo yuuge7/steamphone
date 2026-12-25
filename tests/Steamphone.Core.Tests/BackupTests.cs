@@ -125,6 +125,55 @@ public sealed class BackupTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SessionIdsAreTheSameSessionInAnyCasing()
+    {
+        var sample = Sample();
+        await database.ImportAsync(sample);
+        var upper = sample.Sessions[0] with { SessionId = sample.Sessions[0].SessionId.ToUpperInvariant() };
+        await database.ImportAsync(new BackupFile { Settings = sample.Settings, Mappings = sample.Mappings, Sessions = [upper] });
+        Assert.Equal(sample.Sessions[0], Assert.Single((await database.ExportAsync()).Sessions));
+
+        Assert.Throws<AppException>(() => BackupCodec.Validate(
+            new BackupFile { Settings = sample.Settings, Mappings = sample.Mappings, Sessions = [sample.Sessions[0], upper] }));
+    }
+
+    [Fact]
+    public void PackageNamesWithATrailingLineBreakAreRejected()
+    {
+        var sample = Sample();
+        sample.Mappings[0] = sample.Mappings[0] with { PackageName = "com.example.game\n" };
+        Assert.Throws<AppException>(() => BackupCodec.Validate(sample));
+    }
+
+    [Fact]
+    public async Task ASettingsChangeDuringAnImportKeepsTheImportedValues()
+    {
+        var import = Task.CompletedTask;
+        await database.UpdateSettingsAsync(settings =>
+        {
+            // The old values are already read here. Give the import time to finish before they are written back.
+            import = database.ImportAsync(Sample());
+            Thread.Sleep(300);
+            settings.RemindAfterReboot = true;
+        });
+        await import;
+        var saved = await database.GetSettingsAsync();
+        Assert.Equal(("Dark", 3), (saved.Theme, saved.PollSeconds));
+        Assert.True(saved.RemindAfterReboot);
+    }
+
+    [Fact]
+    public async Task AFailedDatabaseStartIsTriedAgain()
+    {
+        var missing = Path.Combine(directory, "missing");
+        var late = new AppDatabase(Path.Combine(missing, "data.db3"));
+        await Assert.ThrowsAnyAsync<Exception>(() => late.GetMappingsAsync());
+        Directory.CreateDirectory(missing);
+        Assert.Empty(await late.GetMappingsAsync());
+        await late.CloseAsync();
+    }
+
+    [Fact]
     public async Task ActiveSessionIsExportedAsAClosedPortableCheckpoint()
     {
         var sample = Sample().Sessions[0];

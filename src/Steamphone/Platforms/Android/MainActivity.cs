@@ -17,7 +17,8 @@ namespace Steamphone;
 public class MainActivity : MauiAppCompatActivity
 {
     private const int BackupRequest = 17041;
-    private TaskCompletionSource<global::Android.Net.Uri?>? pendingDocument;
+    // Android can recreate this activity while the file picker is open, and then the new one receives the result.
+    private static TaskCompletionSource<global::Android.Net.Uri?>? pendingDocument;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -42,6 +43,7 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnDestroy()
     {
         if (Microsoft.Maui.Controls.Application.Current is { } app) app.RequestedThemeChanged -= OnThemeChanged;
+        if (IsFinishing) CompleteDocument(null); // No activity is left to receive a result.
         base.OnDestroy();
     }
 
@@ -63,9 +65,13 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
-        if (requestCode != BackupRequest) return;
+        if (requestCode == BackupRequest) CompleteDocument(resultCode == Result.Ok ? data?.Data : null);
+    }
+
+    private static void CompleteDocument(global::Android.Net.Uri? document)
+    {
         var completion = pendingDocument;
         pendingDocument = null;
-        completion?.TrySetResult(resultCode == Result.Ok ? data?.Data : null);
+        completion?.TrySetResult(document);
     }
 }

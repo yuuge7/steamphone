@@ -227,6 +227,44 @@ public sealed class SteamImageCacheTests : IDisposable
         Assert.Equal(path, await new SteamImageCache(offline, directory).GetAvatarAsync(Hash, CancellationToken.None));
     }
 
+    [Fact]
+    public async Task AServerErrorOrABrokenDownloadStillDisplaysAnExpiredCachedImage()
+    {
+        using var http = new HttpClient(new Handler((_, _) => Task.FromResult(Jpeg([1, 2, 3]))));
+        var path = (await new SteamImageCache(http, directory).GetAvatarAsync(Hash, CancellationToken.None))!;
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-8));
+        using var failing = new HttpClient(new Handler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadGateway))));
+        Assert.Equal(path, await new SteamImageCache(failing, directory).GetAvatarAsync(Hash, CancellationToken.None));
+        using var broken = new HttpClient(new Handler((_, _) => Task.FromResult(Broken())));
+        Assert.Equal(path, await new SteamImageCache(broken, directory).GetAvatarAsync(Hash, CancellationToken.None));
+        await Assert.ThrowsAsync<HttpRequestException>(() => new SteamImageCache(broken, directory).GetGameHeaderAsync(570, CancellationToken.None));
+        Assert.Equal(path, Assert.Single(Directory.EnumerateFiles(directory)));
+    }
+
+    [Fact]
+    public async Task AnImageSavedWithAWrongFutureClockIsDownloadedAgain()
+    {
+        var requests = 0;
+        using var http = new HttpClient(new Handler((_, _) => { requests++; return Task.FromResult(Jpeg([1, 2, 3])); }));
+        var cache = new SteamImageCache(http, directory);
+        var path = (await cache.GetAvatarAsync(Hash, CancellationToken.None))!;
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddYears(1));
+        await cache.GetAvatarAsync(Hash, CancellationToken.None);
+        Assert.Equal(2, requests);
+    }
+
+    private static HttpResponseMessage Broken()
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new BrokenStream()) };
+        response.Content.Headers.ContentType = new("image/jpeg");
+        return response;
+    }
+    private sealed class BrokenStream : MemoryStream
+    {
+        // Android's own exceptions do not derive from IOException.
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("connection reset");
+    }
     private static HttpResponseMessage Jpeg(byte[] data)
     {
         var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(data) };

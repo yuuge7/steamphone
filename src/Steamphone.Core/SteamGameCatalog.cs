@@ -88,6 +88,7 @@ public sealed class SteamGameCatalog(HttpClient http, AppDatabase database)
         retryAfter[appId] = DateTime.UtcNow.AddMinutes(10);
         return cached?.Name;
     }
+    // A date far in the future means that the clock was wrong when the title was saved.
     private static bool IsFresh(SteamGameTitle? cached) => cached is { Name.Length: > 0 } &&
-        DateTime.UtcNow.Ticks - cached.UpdatedUtcTicks < TimeSpan.FromDays(7).Ticks;
+        TimeSpan.FromTicks(DateTime.UtcNow.Ticks - cached.UpdatedUtcTicks).Duration() < TimeSpan.FromDays(7);
 }

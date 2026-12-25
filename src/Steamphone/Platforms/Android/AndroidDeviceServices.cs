@@ -65,22 +65,35 @@ public sealed class AndroidDeviceServices : IDeviceServices
             {
                 var label = manager.GetApplicationLabel(application)?.ToString();
                 var packageName = application.PackageName!;
-                using var drawable = manager.GetApplicationIcon(application);
-                using var bitmap = Bitmap.CreateBitmap(72, 72, Bitmap.Config.Argb8888!)!;
-                using (var canvas = new Canvas(bitmap))
-                {
-                    drawable?.SetBounds(0, 0, 72, 72);
-                    drawable?.Draw(canvas);
-                }
-                using var stream = new MemoryStream();
-                bitmap.Compress(Bitmap.CompressFormat.Png!, 100, stream);
                 result.Add(new InstalledApp(packageName, string.IsNullOrWhiteSpace(label) ? packageName : label,
-                    stream.ToArray(), (application.Flags & ApplicationInfoFlags.System) != 0));
+                    LoadIcon(manager, application), (application.Flags & ApplicationInfoFlags.System) != 0));
             }
             catch (PackageManager.NameNotFoundException) { } // The package may be uninstalled while scanning.
         }
         return result.OrderBy(x => x.IsSystem).ThenBy(x => x.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToArray();
     }, cancellation);
+
+    private static byte[] LoadIcon(PackageManager manager, ApplicationInfo application)
+    {
+        try { return Render(manager.GetApplicationIcon(application)); }
+        catch (PackageManager.NameNotFoundException) { throw; }
+        // One app with a broken icon must not hide every other app.
+        catch (Exception) { return Render(manager.DefaultActivityIcon); }
+    }
+
+    private static byte[] Render(global::Android.Graphics.Drawables.Drawable? drawable)
+    {
+        using var icon = drawable;
+        using var bitmap = Bitmap.CreateBitmap(72, 72, Bitmap.Config.Argb8888!)!;
+        using (var canvas = new Canvas(bitmap))
+        {
+            icon?.SetBounds(0, 0, 72, 72);
+            icon?.Draw(canvas);
+        }
+        using var stream = new MemoryStream();
+        bitmap.Compress(Bitmap.CompressFormat.Png!, 100, stream);
+        return stream.ToArray();
+    }
 
     public bool IsInstalled(string packageName)
     {

@@ -6,6 +6,7 @@ namespace Steamphone.Core;
 public enum FriendGroup { Playing, Online, Offline }
 public enum FriendDevice { Unknown, Mobile, Web, Vr, BigPicture }
 
+/// <param name="Name">Empty until Steam sends it.</param>
 public sealed record SteamFriend(ulong SteamId, string Name, EPersonaState State, uint AppId, string? GameName)
 {
     public const EClientPersonaStateFlag GameFields = EClientPersonaStateFlag.GameExtraInfo | EClientPersonaStateFlag.GameDataBlob;

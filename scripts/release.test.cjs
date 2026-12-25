@@ -27,6 +27,10 @@ test('own PRs publish prereleases; forks and Dependabot never receive production
   assert.equal(own.publish, true);
   assert.equal(own.prerelease, true);
   assert.equal(plan({ eventName: 'pull_request', event, actor: 'dependabot[bot]' }).publish, false);
+  event.pull_request.user = { login: 'dependabot[bot]' };
+  assert.equal(plan({ eventName: 'pull_request', event, actor: 'owner' }).publish, false);
+  event.pull_request.user = { login: 'owner' };
+  assert.equal(plan({ eventName: 'pull_request', event }).publish, true);
   event.pull_request.head.repo.full_name = 'someone/fork';
   assert.equal(plan({ eventName: 'pull_request', event }).publish, false);
 });

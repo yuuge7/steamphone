@@ -15,6 +15,8 @@ public partial class GamePickerViewModel(SteamGameSearch store, SteamConnection 
     private CancellationTokenSource? search;
     private CancellationTokenSource? artwork;
     private IReadOnlyList<SteamGame>? library;
+    private Task<IReadOnlyList<SteamGame>>? libraryRequest;
+    private CancellationTokenSource? lifetime;
     private bool active;
     [ObservableProperty] private string searchText = "";
     [ObservableProperty] private GameSource source;
@@ -29,11 +31,14 @@ public partial class GamePickerViewModel(SteamGameSearch store, SteamConnection 
     {
         if (active) return;
         active = true;
+        lifetime = new();
         _ = SearchAsync(false);
     }
     public void Deactivate()
     {
         active = false;
+        lifetime?.Cancel(); lifetime?.Dispose(); lifetime = null;
+        libraryRequest = null;
         search?.Cancel(); search?.Dispose(); search = null;
         artwork?.Cancel(); artwork?.Dispose(); artwork = null;
         Games.Clear();
@@ -42,7 +47,18 @@ public partial class GamePickerViewModel(SteamGameSearch store, SteamConnection 
     partial void OnSearchTextChanged(string value) => _ = SearchAsync(true);
     partial void OnSourceChanged(GameSource value) => _ = SearchAsync(false);
     [RelayCommand] private void SelectSource(GameSource value) => Source = value;
-    [RelayCommand] private Task RetryAsync() => SearchAsync(false);
+    [RelayCommand] private Task RetryAsync()
+    {
+        if (library is { Count: 0 }) library = null; // Ask Steam again instead of repeating the empty answer.
+        return SearchAsync(false);
+    }
+
+    // Typing starts a new search, but must not restart a library request that is still running.
+    private Task<IReadOnlyList<SteamGame>> RequestLibraryAsync()
+    {
+        if (libraryRequest is null or { IsCompleted: true }) libraryRequest = steam.GetOwnedGamesAsync(lifetime!.Token);
+        return libraryRequest;
+    }
 
     private async Task SearchAsync(bool wait)
     {
@@ -72,7 +88,8 @@ public partial class GamePickerViewModel(SteamGameSearch store, SteamConnection 
                     if (!token.IsCancellationRequested) Show([], Text["Picker_LocalOnly"]);
                     return;
                 }
-                var owned = library ?? await steam.GetOwnedGamesAsync(token);
+                if (token.IsCancellationRequested) return;
+                var owned = library ?? await RequestLibraryAsync().WaitAsync(token);
                 if (token.IsCancellationRequested) return;
                 library = owned;
                 var matches = SteamGameSearch.Filter(owned, text);
