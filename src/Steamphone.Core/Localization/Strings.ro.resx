@@ -52,10 +52,12 @@
   <data name="Friend_Unnamed" xml:space="preserve"><value>Prieten Steam</value></data>
   <data name="Visibility_Public" xml:space="preserve"><value>Joc vizibil</value></data>
   <data name="Visibility_Invisible" xml:space="preserve"><value>Invizibil</value></data>
+  <data name="Visibility_OnlinePrivate" xml:space="preserve"><value>Online, cu ore pe Steam</value></data>
   <data name="Visibility_OnlineOnly" xml:space="preserve"><value>Doar online</value></data>
   <data name="Visibility_LocalOnly" xml:space="preserve"><value>Doar local</value></data>
   <data name="Mode_Public" xml:space="preserve"><value>JOC VIZIBIL</value></data>
   <data name="Mode_Invisible" xml:space="preserve"><value>INVIZIBIL</value></data>
+  <data name="Mode_OnlinePrivate" xml:space="preserve"><value>ONLINE · CU ORE PE STEAM</value></data>
   <data name="Mode_OnlineOnly" xml:space="preserve"><value>ONLINE · JOC ASCUNS</value></data>
   <data name="Mode_LocalOnly" xml:space="preserve"><value>DOAR PE TELEFON</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Ca pe telefon</value></data>
@@ -87,12 +89,18 @@
   <data name="Monitor_Waiting" xml:space="preserve"><value>În așteptarea unui joc mapat</value></data>
   <data name="Monitor_Playing" xml:space="preserve"><value>Se urmărește {0}</value></data>
   <data name="Monitor_Leaving" xml:space="preserve"><value>{0} s-a închis, dar încă apare pe Steam pentru scurt timp</value></data>
+  <data name="Notify_NotConnected" xml:space="preserve"><value>Neconectat la Steam</value></data>
+  <data name="Notify_NeedsLogin" xml:space="preserve"><value>Autentificare Steam necesară</value></data>
+  <data name="Notify_Connected" xml:space="preserve"><value>Conectat la Steam</value></data>
   <data name="Notify_Public" xml:space="preserve"><value>Joc vizibil pe Steam</value></data>
   <data name="Notify_GameHidden" xml:space="preserve"><value>Joc ascuns pe Steam</value></data>
   <data name="Notify_Invisible" xml:space="preserve"><value>Invizibil · joc neanunțat</value></data>
   <data name="Notify_InvisibleAnnounced" xml:space="preserve"><value>Invizibil · joc trimis către Steam</value></data>
   <data name="Notify_OnlineOnly" xml:space="preserve"><value>Online · joc ascuns</value></data>
   <data name="Notify_LocalOnly" xml:space="preserve"><value>Doar local · fără Steam</value></data>
+  <data name="Private_Ready" xml:space="preserve"><value>Online · joc trimis către Steam, ascuns de prieteni</value></data>
+  <data name="Private_Preparing" xml:space="preserve"><value>Online · jocul devine privat…</value></data>
+  <data name="Private_Failed" xml:space="preserve"><value>Online · Steam nu a făcut jocul privat, așa că nu este trimis</value></data>
   <data name="Notify_Stop" xml:space="preserve"><value>Oprește</value></data>
   <data name="Channel_Monitoring" xml:space="preserve"><value>Prezență Steam</value></data>
   <data name="Channel_MonitoringDetail" xml:space="preserve"><value>Conexiune Steam și monitorizare aplicații</value></data>
@@ -130,6 +138,7 @@
   <data name="Privacy_Public" xml:space="preserve"><value>Jocul mapat este anunțat pe Steam. Când îl închizi, revii la statusul de mai jos. Poți ascunde un singur joc din maparea lui.</value></data>
   <data name="Privacy_Invisible" xml:space="preserve"><value>Rămâi conectat și vezi prietenii. Jocul nu este trimis; timpul se salvează local. Poți activa separat anunțarea jocului în mod invizibil din Setări.</value></data>
   <data name="Privacy_InvisibleAnnounced" xml:space="preserve"><value>Status Invizibil, cu anunțarea jocului activată din Setări. Jocul ajunge la Steam; Valve decide dacă înregistrează ore. Confidențialitatea profilului se configurează separat în Steam.</value></data>
+  <data name="Privacy_OnlinePrivate" xml:space="preserve"><value>Prietenii te văd online, fără joc. Cât joci, Steamphone marchează jocul ca privat în contul Steam și anulează marcajul când îl închizi. Până atunci, jocul este privat și pe PC. Valve decide dacă înregistrează ore.</value></data>
   <data name="Privacy_OnlineOnly" xml:space="preserve"><value>Steamphone afișează Online fără să trimită jocul. Timpul se salvează doar local.</value></data>
   <data name="Privacy_LocalOnly" xml:space="preserve"><value>Monitorizare și istoric fără conexiune la Steam. Prietenii live nu sunt disponibili în acest mod.</value></data>
   <data name="Home_Account" xml:space="preserve"><value>Cont Steam</value></data>
@@ -151,6 +160,7 @@
   <data name="Home_AutoSave" xml:space="preserve"><value>Salvare automată</value></data>
   <data name="Home_PublicText" xml:space="preserve"><value>Prietenii văd ce joci.</value></data>
   <data name="Home_InvisibleText" xml:space="preserve"><value>Vezi prietenii. Apari offline.</value></data>
+  <data name="Home_OnlinePrivateText" xml:space="preserve"><value>Steam primește jocul. Prietenii te văd doar online.</value></data>
   <data name="Home_OnlineOnlyText" xml:space="preserve"><value>Ești online, cu jocul ascuns.</value></data>
   <data name="Home_LocalOnlyText" xml:space="preserve"><value>Istoric pe telefon. Steam deconectat.</value></data>
   <data name="Home_AfterGame" xml:space="preserve"><value>După închiderea jocului</value></data>

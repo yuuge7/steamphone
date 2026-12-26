@@ -147,13 +147,42 @@ public sealed partial class LocalizationTests
             new(ConnectionPhase.NeedsLogin, SteamStatus.ClosedBySteam, "account", nameof(EResult.LoggedInElsewhere))));
         Assert.Equal("Enter the code sent to m***@mail.test.", AppText.English.Guard(new(GuardPrompt.EmailCode, "m***@mail.test")));
         Assert.Contains("incorect", AppText.Romanian.Guard(new(GuardPrompt.DeviceCode, PreviousCodeWrong: true)));
+        var connected = SteamState.ForSession("account", false);
         var leaving = new MonitorSnapshot(true, MonitorActivity.Leaving, LeavingApp: "Dota");
-        Assert.Contains("Dota s-a închis, dar încă apare pe Steam", AppText.Romanian.MonitoringNotification(leaving));
+        Assert.Contains("Dota s-a închis, dar încă apare pe Steam", AppText.Romanian.MonitoringNotification(leaving, connected));
         var hidden = new MonitorSnapshot(true, MonitorActivity.Playing, "Dota", 570, true);
-        Assert.Equal("This game is hidden from Steam · Tracking Dota", AppText.English.MonitoringNotification(hidden));
+        Assert.Equal("This game is hidden from Steam · Tracking Dota", AppText.English.MonitoringNotification(hidden, connected));
         Assert.DoesNotContain("sent to Steam", AppText.English.MonitoringNotification(
-            hidden with { Visibility = VisibilityMode.Invisible, AnnounceGameWhileInvisible = true }));
+            hidden with { Visibility = VisibilityMode.Invisible, AnnounceGameWhileInvisible = true }, connected));
         Assert.Equal("Plecat", AppText.Romanian.Status(BaseStatus.Away));
+    }
+
+    [Theory]
+    [InlineData(VisibilityMode.Public)]
+    [InlineData(VisibilityMode.OnlineOnly)]
+    [InlineData(VisibilityMode.Invisible)]
+    public void TheNotificationClaimsAPresenceOnlyWhileSteamIsConnected(VisibilityMode mode)
+    {
+        var playing = new MonitorSnapshot(true, MonitorActivity.Playing, "Dota", 570, Visibility: mode, AnnounceGameWhileInvisible: true);
+        string Show(SteamState steam) => AppText.English.MonitoringNotification(playing, steam);
+        Assert.Equal("Not connected to Steam · Tracking Dota", Show(new(ConnectionPhase.Disconnected, SteamStatus.ConnectionLost)));
+        Assert.Equal("Not connected to Steam · Tracking Dota", Show(new(ConnectionPhase.Connecting, SteamStatus.Connecting)));
+        Assert.Equal("Steam sign-in needed · Tracking Dota", Show(new(ConnectionPhase.NeedsLogin, SteamStatus.SignInFailed)));
+        Assert.DoesNotContain("not connected", Show(SteamState.ForSession("account", false)), StringComparison.OrdinalIgnoreCase);
+        Assert.StartsWith("Local only", AppText.English.MonitoringNotification(playing with { Visibility = VisibilityMode.LocalOnly },
+            new(ConnectionPhase.Disconnected, SteamStatus.Disconnected)));
+    }
+
+    [Fact]
+    public void TheNotificationCallsAGameVisibleOnlyWhenSteamAcceptsIt()
+    {
+        var playing = new MonitorSnapshot(true, MonitorActivity.Playing, "Dota", 570);
+        string Show(MonitorSnapshot value, bool? blocked) =>
+            AppText.English.MonitoringNotification(value, SteamState.ForSession("account", blocked));
+        Assert.StartsWith("Game visible on Steam", Show(playing, false));
+        Assert.DoesNotContain("visible", Show(playing, true));
+        Assert.DoesNotContain("visible", Show(playing, null));
+        Assert.Equal("Connected to Steam · Waiting for a mapped game", Show(new(true, MonitorActivity.Waiting), false));
     }
 
     private static string SourceDirectory([CallerFilePath] string file = "") =>

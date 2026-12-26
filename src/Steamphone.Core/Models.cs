@@ -3,7 +3,8 @@ using SQLite;
 namespace Steamphone.Core;
 
 public enum BaseStatus { Online, Away, Busy, Snooze, Offline }
-public enum VisibilityMode { Public, Invisible, OnlineOnly, LocalOnly }
+/// <summary>Saved as numbers, so add new modes at the end.</summary>
+public enum VisibilityMode { Public, Invisible, OnlineOnly, LocalOnly, OnlinePrivate }
 
 [Table("Mappings")]
 public sealed class AppMapping

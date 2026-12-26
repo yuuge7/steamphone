@@ -58,7 +58,7 @@ public static class MauiProgram
                 Preferences.Default.Set("steam.installation.id", identity);
             }
             return new SteamConnection(sp.GetRequiredService<ICredentialStore>(), sp.GetRequiredService<SteamGuardBroker>(), identity,
-                sp.GetRequiredService<AppDatabase>().GetSettingsAsync);
+                sp.GetRequiredService<AppDatabase>().GetSettingsAsync, sp.GetRequiredService<AppDatabase>());
         });
         builder.Services.AddSingleton<PlaytimeTracker>();
         builder.Services.AddSingleton<MonitorState>();

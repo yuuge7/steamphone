@@ -14,7 +14,7 @@ The interface is available in Romanian and English. It follows the phone's langu
 - Game picker that searches the Steam store by name or your own library, with manual AppID entry as a fallback.
 - Editable app-to-AppID mappings and Online / Away / Busy / Snooze / Offline idle status.
 - Steam game titles in mappings and statistics, with a name preview while entering an AppID.
-- Independent Public, Invisible, Online with game hidden, and fully Local visibility modes.
+- Independent Public, Invisible, Online with game hidden, Online with a private game, and fully Local visibility modes.
 - Per-game hiding and an optional delay before a closed game ends on Steam.
 - A live friends hub with game activity, search, filters, profiles, and Steam store/library shortcuts, plus optional alerts when chosen friends start a game.
 - Foreground service with a persistent notification, stop action, reconnect backoff, a Quick Settings tile, and an optional reminder after a reboot.
@@ -89,11 +89,14 @@ Choose a mode under **Acasă → Vizibilitate**. It saves automatically, applies
 | **Joc vizibil** | Online in a mapped game; selected idle status otherwise | Enabled | Yes | Yes |
 | **Invizibil** | Steam Invisible (appears offline in the friends UI) | Disabled by default; optional opt-in | Yes | Yes |
 | **Doar online** | Online, including during a mapped game | Disabled | Yes | Yes |
+| **Online, cu ore pe Steam** | Online, including during a mapped game | Sent only while the game is private on Steam | Yes | Yes |
 | **Doar local** | Disconnects from Steam | Disabled; no Steam connection | Yes | No |
 
 Private modes do not submit the mapped game's AppID by default, including on reconnect. Switching from an announced game to a mode that suppresses announcements clears that announcement before applying the new persona state, provided this client owns the playing session. Unannounced playtime is recorded only on the phone. Existing installations keep their previous public behavior until a different mode is selected.
 
 To preserve the option of Steam hours with an Invisible persona, enable **Setări → Anunță jocul când sunt invizibil** and save. This is off by default. When enabled, Invisible is applied before submitting the game ID, including after reconnect; Valve still decides whether hours are credited. The game is sent to Steam, and profile privacy remains separate. Online-only and Local modes always suppress the game, even with this preference enabled.
+
+**Online, cu ore pe Steam** is for hours without showing the game. Steam has no "online, but hide my game" status, so this mode uses Steam's own **Mark as Private** setting. Before announcing a mapped game, Steamphone marks it private on the account and waits until Steam confirms it. If Steam doesn't, the game isn't sent. About five seconds after the game ends, the mark is undone. While it is set, that game is private on every device, including its playtime on your profile. Marks are saved on the phone first, so after a crash or a lost connection they are undone the next time that account connects. Uninstalling the app before then leaves the game private; undo it in the Steam library. Games that you marked private yourself are never changed. Valve decides whether hours are credited.
 
 These controls apply to Steamphone's connection. Another Steam client, a game on your PC, and your Steam profile's game privacy settings remain independent. Invisible is a friends-list presentation state, not a promise that Valve receives no connection metadata. Use **Doar local** when no Steam connection is wanted.
 
@@ -321,7 +324,7 @@ Steam, database, and tracking services are shared within the Android process. UI
 
 Create a feature branch, keep changes focused, and run both test suites before opening a PR. Build at least the architecture you changed; exercise Android-specific changes on an emulator/device. Do not include Steam credentials, keystores, signing configs, build output, database files, or personal backups.
 
-For changes involving SteamKit2, verify the actual stable package's API rather than copying examples from another major version. Keep TCP connection attempts serialized, respect `PlayingBlocked`, and preserve reflection metadata. For tracker/backup changes, preserve session IDs and monotonic accounting and add tests for meaningful data-loss or duplication risks.
+For changes involving SteamKit2, verify the actual stable package's API rather than copying examples from another major version. Keep connection attempts serialized, keep WebSocket enabled (Steam can list no TCP servers), respect `PlayingBlocked`, and preserve reflection metadata. For tracker/backup changes, preserve session IDs and monotonic accounting and add tests for meaningful data-loss or duplication risks.
 
 Only `README.md` is tracked among Markdown files, as configured in `.gitignore`. Local `CLAUDE.md` and other Markdown notes remain private. Release `CHANGELOG.md` files are generated into ignored build output and attached directly to GitHub releases.
 
@@ -330,7 +333,7 @@ Only `README.md` is tracked among Markdown files, as configured in `.gitignore`.
 The implementation is covered by local core/release tests and Android build checks. Existing emulator checks include real installed-app selection, foreground notifications, local timing, screen-off handling, and persistence after process termination. This does not establish a guarantee of Steam account compatibility or uninterrupted background connectivity on every device.
 
 - SteamKit2 announces the Steam game identified by AppID; the displayed Steam name can differ from the Android app's label. Valve controls whether an announcement is accepted and whether server-side playtime is awarded. Local SQLite history is independent.
-- Android Doze, OEM battery restrictions, force-stop, and loss of connectivity can suspend CPU/network access. A foreground service and wake lock cannot guarantee an uninterrupted TCP connection. The app reconnects when the system allows it.
+- Android Doze, OEM battery restrictions, force-stop, and loss of connectivity can suspend CPU/network access. A foreground service and wake lock cannot guarantee an uninterrupted Steam connection. The app reconnects when the system allows it.
 - `UsageEvents` is sampled, normally every two seconds. Very short transitions can be missed; multi-window tracks the most recently resumed activity. Unobserved gaps over 30 seconds are omitted conservatively.
 - `specialUse` foreground services and `QUERY_ALL_PACKAGES` require separate justification/review for Google Play distribution. GitHub APK distribution does not supply Play approval.
 

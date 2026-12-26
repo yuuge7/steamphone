@@ -18,6 +18,7 @@ public static class SteamPresence
         VisibilityMode.Public => new(appId is > 0 ? appId : null, Persona(appId, idleStatus), true),
         VisibilityMode.Invisible => new(announceGameWhileInvisible && appId is > 0 ? appId : null, EPersonaState.Invisible, true),
         VisibilityMode.OnlineOnly => new(null, EPersonaState.Online, true),
+        VisibilityMode.OnlinePrivate => new(appId is > 0 ? appId : null, EPersonaState.Online, true, appId is > 0),
         _ => new(null, EPersonaState.Offline, false)
     };
 
@@ -39,7 +40,8 @@ public static class SteamPresence
     }
 }
 
-public sealed record PresencePlan(uint? AppId, EPersonaState Persona, bool Connect);
+/// <param name="PrivateGame">Send the game only after Steam confirms that it is private on the account.</param>
+public sealed record PresencePlan(uint? AppId, EPersonaState Persona, bool Connect, bool PrivateGame = false);
 
 public sealed record PresenceRequest(uint? AppId = null, BaseStatus IdleStatus = BaseStatus.Online,
     VisibilityMode Visibility = VisibilityMode.Public, bool AnnounceGameWhileInvisible = false, bool HideGame = false)

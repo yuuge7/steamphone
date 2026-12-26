@@ -15,7 +15,9 @@ public enum SteamStatus
 }
 
 /// <param name="Detail">A technical name, such as a Steam result code. It is shown but never translated.</param>
-public sealed record SteamState(ConnectionPhase Phase, SteamStatus Status, string? Username = null, string? Detail = null)
+/// <param name="PrivateGame">Whether the current game is private on Steam, for the mode that needs it.</param>
+public sealed record SteamState(ConnectionPhase Phase, SteamStatus Status, string? Username = null, string? Detail = null,
+    PrivateGameStatus PrivateGame = PrivateGameStatus.None)
 {
     public bool PlayingBlocked => Status == SteamStatus.PlayingElsewhere;
     public bool PlayingSessionPending => Status == SteamStatus.CheckingSession;
@@ -37,6 +39,7 @@ public sealed class SteamConnection : ISteamLink, IAsyncDisposable
     private readonly SteamFriends friends;
     private readonly SteamUnifiedMessages services;
     private readonly SteamPresenceWriter presence;
+    private readonly PrivateGameGuard privateGames;
     private readonly CallbackManager callbacks;
     private readonly ICredentialStore credentials;
     private readonly SteamGuardBroker guard;
@@ -63,6 +66,7 @@ public sealed class SteamConnection : ISteamLink, IAsyncDisposable
     private IReadOnlyList<SteamGame>? ownedGames;
     private bool stopRequested;
     private bool offlinePersona;
+    private bool closing; // The game was ended for the last time on this connection.
     private bool friendsViewActive;
     private DateTime detailsRequestedUtc;
 
@@ -81,28 +85,25 @@ public sealed class SteamConnection : ISteamLink, IAsyncDisposable
     public SteamState State { get { lock (sync) return state; } }
 
     public SteamConnection(ICredentialStore credentials, SteamGuardBroker guard, string installationId,
-        Func<Task<AppSettings>>? loadSettings = null)
+        Func<Task<AppSettings>>? loadSettings = null, IPrivateGameStore? privateGameStore = null)
     {
         this.credentials = credentials;
         this.guard = guard;
         this.loadSettings = loadSettings;
         loginId = CreateLoginId(installationId);
-        var configuration = SteamConfiguration.Create(builder => builder
-            .WithProtocolTypes(ProtocolTypes.Tcp)
-            .WithConnectionTimeout(TimeSpan.FromSeconds(20))
-            .WithDefaultPersonaStateFlags(FriendLoadProgress.RequiredFields | EClientPersonaStateFlag.GameDataBlob)
-            .WithMachineInfoProvider(new InstallationMachineInfo(installationId)));
-        client = new SteamClient(configuration);
+        client = new SteamClient(CreateConfiguration(installationId));
         client.AddHandler(new SteamRichPresenceHandler());
         user = client.GetHandler<SteamUser>()!;
         friends = client.GetHandler<SteamFriends>()!;
         services = client.GetHandler<SteamUnifiedMessages>()!;
         presence = new SteamPresenceWriter(SendPersonaState, appId => client.Send(SteamPresence.GamesPlayed(appId)));
+        privateGames = new PrivateGameGuard(new SteamPrivacy(services), privateGameStore, ApplyPresence);
         callbacks = new CallbackManager(client);
         subscriptions.Add(callbacks.Subscribe<SteamClient.ConnectedCallback>(_ => connected?.TrySetResult(true)));
         subscriptions.Add(callbacks.Subscribe<SteamClient.DisconnectedCallback>(_ =>
         {
             lock (sync) { presence.Reset(); playingBlocked = null; transportStarted = false; ownedGames = null; }
+            privateGames.Stop();
             lock (friendSync)
             {
                 roster.Clear(); friendProgress.Clear(); earlyPersonas.Clear(); gameStarts.Reset();
@@ -193,7 +194,7 @@ public sealed class SteamConnection : ISteamLink, IAsyncDisposable
                 presence.PlayingSessionChanged(playingBlocked, result.PlayingBlocked);
                 playingBlocked = result.PlayingBlocked;
                 if (state.Phase == ConnectionPhase.Connected)
-                    state = updated = SteamState.ForSession(state.Username, result.PlayingBlocked);
+                    state = updated = SteamState.ForSession(state.Username, result.PlayingBlocked) with { PrivateGame = state.PrivateGame };
             }
             if (updated is null) return;
             Changed?.Invoke(updated);
@@ -212,6 +213,22 @@ public sealed class SteamConnection : ISteamLink, IAsyncDisposable
                 }
             }
         });
+    }
+
+    // Steam decides which server types it lists. It can list only WebSocket servers, so TCP alone may find none.
+    internal static SteamConfiguration CreateConfiguration(string installationId) => SteamConfiguration.Create(builder => builder
+        .WithProtocolTypes(ProtocolTypes.WebSocket | ProtocolTypes.Tcp)
+        .WithHttpClientFactory(CreateHttpClient)
+        .WithConnectionTimeout(TimeSpan.FromSeconds(20))
+        .WithDefaultPersonaStateFlags(FriendLoadProgress.RequiredFields | EClientPersonaStateFlag.GameDataBlob)
+        .WithMachineInfoProvider(new InstallationMachineInfo(installationId)));
+
+    // Android's default HTTP handler cannot open a WebSocket. The managed one can.
+    private static HttpClient CreateHttpClient(HttpClientPurpose purpose)
+    {
+        var http = purpose == HttpClientPurpose.CMWebSocket ? new HttpClient(new SocketsHttpHandler()) : new HttpClient();
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("SteamKit");
+        return http;
     }
 
     internal void Publish(SteamState value)
@@ -320,6 +337,8 @@ public sealed class SteamConnection : ISteamLink, IAsyncDisposable
         try
         {
             if (State.Phase != ConnectionPhase.Connected || await credentials.ReadAsync() is not { } account) return false;
+            // Steam closes the connection after this, so undo private games first.
+            await ClosePresenceAsync();
             var response = await services.CreateService<Authentication>().RevokeToken(new CAuthentication_Token_Revoke_Request
             {
                 token = account.RefreshToken,
@@ -457,7 +476,7 @@ public sealed class SteamConnection : ISteamLink, IAsyncDisposable
             if (desired.Visibility == VisibilityMode.LocalOnly) throw new AppException(AppError.LocalOnly);
         Publish(new(ConnectionPhase.Connecting, SteamStatus.Connecting, username));
         connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        lock (sync) { transportStarted = true; playingBlocked = null; }
+        lock (sync) { transportStarted = true; playingBlocked = null; closing = false; }
         client.Connect();
         await connected.Task.WaitAsync(TimeSpan.FromSeconds(30), token);
     }
@@ -486,6 +505,7 @@ public sealed class SteamConnection : ISteamLink, IAsyncDisposable
         {
             if (!transportStarted) throw new AppException(AppError.ConnectionClosed);
             presence.Reset();
+            privateGames.Start(AccountId);
             state = ready = SteamState.ForSession(username, playingBlocked);
         }
         Changed?.Invoke(ready);
@@ -500,11 +520,19 @@ public sealed class SteamConnection : ISteamLink, IAsyncDisposable
 
     private void ApplyPresence()
     {
+        SteamState? updated = null;
         lock (sync)
         {
-            if (state.Phase != ConnectionPhase.Connected) return;
-            presence.Apply(SteamPresence.Resolve(desired), playingBlocked != false);
+            if (state.Phase != ConnectionPhase.Connected || closing) return;
+            var plan = SteamPresence.Resolve(desired);
+            var needed = plan.PrivateGame ? plan.AppId : null;
+            var ready = needed is not { } appId || privateGames.IsReady(appId);
+            presence.Apply(ready ? plan : plan with { AppId = null }, playingBlocked != false);
+            // Only now, because this can make the previous game public again.
+            privateGames.Request(needed);
+            if (state.PrivateGame != privateGames.Status) state = updated = state with { PrivateGame = privateGames.Status };
         }
+        if (updated is not null) Changed?.Invoke(updated);
     }
 
     private async Task DisconnectCoreAsync()
@@ -514,6 +542,23 @@ public sealed class SteamConnection : ISteamLink, IAsyncDisposable
         await Task.Run(client.Disconnect);
         try { await disconnected.Task.WaitAsync(TimeSpan.FromSeconds(3)); }
         catch (TimeoutException) { }
+    }
+
+    private async Task ClosePresenceAsync()
+    {
+        bool open;
+        lock (sync)
+        {
+            open = state.Phase == ConnectionPhase.Connected && !closing;
+            closing = true;
+            if (open)
+            {
+                if (playingBlocked == false) client.Send(SteamPresence.GamesPlayed(null));
+                friends.SetPersonaState(EPersonaState.Offline);
+            }
+            presence.Reset();
+        }
+        if (open) await privateGames.ReleaseAsync(TimeSpan.FromSeconds(4));
     }
 
     public async Task DisconnectAsync()
@@ -527,15 +572,7 @@ public sealed class SteamConnection : ISteamLink, IAsyncDisposable
         await operation.WaitAsync();
         try
         {
-            lock (sync)
-            {
-                if (state.Phase == ConnectionPhase.Connected)
-                {
-                    if (playingBlocked == false) client.Send(SteamPresence.GamesPlayed(null));
-                    friends.SetPersonaState(EPersonaState.Offline);
-                }
-                presence.Reset();
-            }
+            await ClosePresenceAsync();
             await DisconnectCoreAsync();
             Publish(new(ConnectionPhase.Disconnected, SteamStatus.Disconnected, State.Username));
         }

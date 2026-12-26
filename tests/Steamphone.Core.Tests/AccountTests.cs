@@ -1,4 +1,5 @@
 using System.Net.Sockets;
+using System.Reflection;
 using SteamKit2;
 using SteamKit2.Authentication;
 using Xunit;
@@ -41,6 +42,17 @@ public sealed class AccountTests
         var error = Assert.Throws<AppException>(() => steam.CompleteLogOn("account"));
         Assert.Equal(AppError.ConnectionClosed, error.Error);
         Assert.Equal(ConnectionPhase.Disconnected, steam.State.Phase);
+    }
+
+    [Fact]
+    public void ConnectsToWebSocketServersWithAHandlerThatSupportsThem()
+    {
+        // Steam can list no TCP servers at all. On Android only the managed handler can open a WebSocket.
+        var configuration = SteamConnection.CreateConfiguration("test");
+        Assert.True(configuration.ProtocolTypes.HasFlag(ProtocolTypes.WebSocket));
+        using var http = configuration.HttpClientFactory(HttpClientPurpose.CMWebSocket);
+        var handler = typeof(HttpMessageInvoker).GetField("_handler", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(http);
+        Assert.IsType<SocketsHttpHandler>(handler);
     }
 
     [Fact]

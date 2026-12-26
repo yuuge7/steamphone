@@ -100,18 +100,33 @@ public sealed class AppText
         ? snapshot.Fault is { } fault ? Format("Monitor_Fault", Error(fault)) : this["Monitor_Stopped"]
         : Format($"Monitor_{snapshot.Activity}", snapshot.Activity == MonitorActivity.Leaving ? snapshot.LeavingApp : snapshot.CurrentApp);
 
-    public string MonitoringNotification(MonitorSnapshot snapshot) => string.Join(" · ", new[]
+    public string MonitoringNotification(MonitorSnapshot snapshot, SteamState steam) =>
+        $"{this[NotificationKey(snapshot, steam)]} · {Monitoring(snapshot)}";
+
+    // The chosen mode is not what friends see until Steam is connected and accepts the game.
+    private static string NotificationKey(MonitorSnapshot snapshot, SteamState steam)
     {
-        this[snapshot.Visibility switch
-        {
-            VisibilityMode.Invisible => snapshot.AnnounceGameWhileInvisible && !snapshot.CurrentHidden
-                ? "Notify_InvisibleAnnounced" : "Notify_Invisible",
-            VisibilityMode.OnlineOnly => "Notify_OnlineOnly",
-            VisibilityMode.LocalOnly => "Notify_LocalOnly",
-            _ => snapshot.CurrentHidden ? "Notify_GameHidden" : "Notify_Public"
-        }],
-        Monitoring(snapshot)
-    });
+        if (snapshot.Visibility == VisibilityMode.LocalOnly) return "Notify_LocalOnly";
+        if (steam.Phase == ConnectionPhase.NeedsLogin) return "Notify_NeedsLogin";
+        if (steam.Phase != ConnectionPhase.Connected) return "Notify_NotConnected";
+        var invisible = snapshot.Visibility == VisibilityMode.Invisible;
+        if (snapshot.Visibility == VisibilityMode.OnlineOnly) return "Notify_OnlineOnly";
+        if (invisible && (!snapshot.AnnounceGameWhileInvisible || snapshot.CurrentHidden)) return "Notify_Invisible";
+        if (snapshot.CurrentHidden) return "Notify_GameHidden";
+        if ((snapshot.CurrentApp ?? snapshot.LeavingApp) is null) return invisible ? "Preview_InvisibleNoGame" : "Notify_Connected";
+        if (steam.PlayingSessionPending) return invisible ? "Preview_InvisibleChecking" : "Preview_Checking";
+        if (steam.PlayingBlocked) return invisible ? "Preview_InvisibleWaiting" : "Preview_Blocked";
+        if (snapshot.Visibility == VisibilityMode.OnlinePrivate) return PrivateGameKey(steam);
+        return invisible ? "Notify_InvisibleAnnounced" : "Notify_Public";
+    }
+
+    /// <summary>The state of a game that is sent only while it is private on Steam.</summary>
+    public static string PrivateGameKey(SteamState steam) => steam.PrivateGame switch
+    {
+        PrivateGameStatus.Ready => "Private_Ready",
+        PrivateGameStatus.Failed => "Private_Failed",
+        _ => "Private_Preparing"
+    };
 
     /// <summary>Never shows raw exception text, which is usually English. Unknown errors keep their type for reports.</summary>
     public string Error(Exception error) => error switch

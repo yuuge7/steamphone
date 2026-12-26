@@ -36,6 +36,9 @@ public sealed class MonitoringWorker(AppDatabase database, PlaytimeTracker track
             Signal(trackingPulse);
             reconnector.Refresh();
         }
+        // Shows a new connection state in the notification at once, even while the screen is off.
+        void SteamChanged(SteamState _) => Signal(trackingPulse);
+        steam.Changed += SteamChanged;
         database.ConfigurationChanged += ConfigurationChanged;
         device.EnvironmentChanged += ConfigurationChanged;
         try
@@ -55,6 +58,7 @@ public sealed class MonitoringWorker(AppDatabase database, PlaytimeTracker track
         catch (Exception ex) { state.Update(x => x with { Fault = ex }); }
         finally
         {
+            steam.Changed -= SteamChanged;
             database.ConfigurationChanged -= ConfigurationChanged;
             device.EnvironmentChanged -= ConfigurationChanged;
             try { await tracker.StopAsync(); }
@@ -103,7 +107,7 @@ public sealed class MonitoringWorker(AppDatabase database, PlaytimeTracker track
                 KeepConnectionWhenLocked = settings.KeepConnectionWhenLocked
             });
             // The service skips unchanged text. It also uses these calls to renew the optional wake lock.
-            notify(AppText.Current.MonitoringNotification(state.Snapshot));
+            notify(AppText.Current.MonitoringNotification(state.Snapshot, steam.State));
             // Android can still report a locked phone when it announces an unlock. Keep checking while the screen is on.
             var wait = TimeSpan.FromSeconds(device.IsScreenOn ? settings.PollSeconds : 30);
             if (shown.Remaining is { } remaining && remaining < wait) wait = remaining + TimeSpan.FromMilliseconds(20);

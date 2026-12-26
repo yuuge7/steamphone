@@ -2,7 +2,7 @@ using SQLite;
 
 namespace Steamphone.Core;
 
-public sealed class AppDatabase
+public sealed class AppDatabase : IPrivateGameStore
 {
     static AppDatabase() => SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_e_sqlite3());
     private readonly SQLiteAsyncConnection connection;
@@ -43,6 +43,7 @@ public sealed class AppDatabase
         await connection.CreateTableAsync<SteamGameTitle>();
         await connection.CreateTableAsync<DeletedSession>();
         await connection.CreateTableAsync<FriendAlert>();
+        await connection.CreateTableAsync<PrivateGame>();
         await connection.ExecuteAsync("PRAGMA user_version = 1");
     }
 
@@ -175,6 +176,21 @@ public sealed class AppDatabase
     {
         await EnsureInitializedAsync();
         await connection.DeleteAllAsync<FriendAlert>();
+    }
+
+    public async Task<HashSet<uint>> GetPrivateGamesAsync(ulong accountId)
+    {
+        await EnsureInitializedAsync();
+        var account = (long)accountId;
+        return (await connection.Table<PrivateGame>().Where(x => x.AccountId == account).ToListAsync())
+            .Select(x => (uint)x.SteamAppId).ToHashSet();
+    }
+    public async Task SetPrivateGameAsync(ulong accountId, uint appId, bool marked)
+    {
+        await EnsureInitializedAsync();
+        var id = PrivateGame.CreateId(accountId, appId);
+        if (marked) await connection.InsertOrReplaceAsync(new PrivateGame { Id = id, AccountId = (long)accountId, SteamAppId = appId });
+        else await connection.DeleteAsync<PrivateGame>(id);
     }
 
     // On process death, keep only time already checkpointed. Never count the downtime.

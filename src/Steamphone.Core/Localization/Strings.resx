@@ -52,10 +52,12 @@
   <data name="Friend_Unnamed" xml:space="preserve"><value>Steam friend</value></data>
   <data name="Visibility_Public" xml:space="preserve"><value>Game visible</value></data>
   <data name="Visibility_Invisible" xml:space="preserve"><value>Invisible</value></data>
+  <data name="Visibility_OnlinePrivate" xml:space="preserve"><value>Online, hours count</value></data>
   <data name="Visibility_OnlineOnly" xml:space="preserve"><value>Online only</value></data>
   <data name="Visibility_LocalOnly" xml:space="preserve"><value>Local only</value></data>
   <data name="Mode_Public" xml:space="preserve"><value>GAME VISIBLE</value></data>
   <data name="Mode_Invisible" xml:space="preserve"><value>INVISIBLE</value></data>
+  <data name="Mode_OnlinePrivate" xml:space="preserve"><value>ONLINE · HOURS COUNT</value></data>
   <data name="Mode_OnlineOnly" xml:space="preserve"><value>ONLINE · GAME HIDDEN</value></data>
   <data name="Mode_LocalOnly" xml:space="preserve"><value>ON THIS PHONE ONLY</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Same as phone</value></data>
@@ -87,12 +89,18 @@
   <data name="Monitor_Waiting" xml:space="preserve"><value>Waiting for a mapped game</value></data>
   <data name="Monitor_Playing" xml:space="preserve"><value>Tracking {0}</value></data>
   <data name="Monitor_Leaving" xml:space="preserve"><value>{0} is closed but still shown on Steam for a moment</value></data>
+  <data name="Notify_NotConnected" xml:space="preserve"><value>Not connected to Steam</value></data>
+  <data name="Notify_NeedsLogin" xml:space="preserve"><value>Steam sign-in needed</value></data>
+  <data name="Notify_Connected" xml:space="preserve"><value>Connected to Steam</value></data>
   <data name="Notify_Public" xml:space="preserve"><value>Game visible on Steam</value></data>
   <data name="Notify_GameHidden" xml:space="preserve"><value>This game is hidden from Steam</value></data>
   <data name="Notify_Invisible" xml:space="preserve"><value>Invisible · game not sent</value></data>
   <data name="Notify_InvisibleAnnounced" xml:space="preserve"><value>Invisible · game sent to Steam</value></data>
   <data name="Notify_OnlineOnly" xml:space="preserve"><value>Online · game hidden</value></data>
   <data name="Notify_LocalOnly" xml:space="preserve"><value>Local only · no Steam</value></data>
+  <data name="Private_Ready" xml:space="preserve"><value>Online · game sent to Steam, hidden from friends</value></data>
+  <data name="Private_Preparing" xml:space="preserve"><value>Online · making the game private…</value></data>
+  <data name="Private_Failed" xml:space="preserve"><value>Online · Steam didn't make the game private, so it isn't sent</value></data>
   <data name="Notify_Stop" xml:space="preserve"><value>Stop</value></data>
   <data name="Channel_Monitoring" xml:space="preserve"><value>Steam presence</value></data>
   <data name="Channel_MonitoringDetail" xml:space="preserve"><value>Steam connection and app monitoring</value></data>
@@ -130,6 +138,7 @@
   <data name="Privacy_Public" xml:space="preserve"><value>Your mapped game shows on Steam. When you close it, your status returns to the one below. You can hide a single game in its mapping.</value></data>
   <data name="Privacy_Invisible" xml:space="preserve"><value>You stay connected and can see friends. Your game isn't sent, and playtime is saved on this phone. In Settings, you can choose to send games while invisible.</value></data>
   <data name="Privacy_InvisibleAnnounced" xml:space="preserve"><value>You are invisible, and Settings allows your game to be sent. Steam receives the game, and Valve decides whether hours count. Profile privacy is set separately in Steam.</value></data>
+  <data name="Privacy_OnlinePrivate" xml:space="preserve"><value>Friends see you online, not your game. While you play, Steamphone marks the game private on your Steam account, then undoes it when you close the game. Until then, it's private on your PC too. Valve decides whether hours count.</value></data>
   <data name="Privacy_OnlineOnly" xml:space="preserve"><value>Steamphone shows you online without sending your game. Playtime is saved only on this phone.</value></data>
   <data name="Privacy_LocalOnly" xml:space="preserve"><value>Monitoring and history without a Steam connection. Live friends aren't available in this mode.</value></data>
   <data name="Home_Account" xml:space="preserve"><value>Steam account</value></data>
@@ -151,6 +160,7 @@
   <data name="Home_AutoSave" xml:space="preserve"><value>Saves automatically</value></data>
   <data name="Home_PublicText" xml:space="preserve"><value>Friends see what you play.</value></data>
   <data name="Home_InvisibleText" xml:space="preserve"><value>See friends while you appear offline.</value></data>
+  <data name="Home_OnlinePrivateText" xml:space="preserve"><value>Steam gets your game. Friends only see you online.</value></data>
   <data name="Home_OnlineOnlyText" xml:space="preserve"><value>You're online, with your game hidden.</value></data>
   <data name="Home_LocalOnlyText" xml:space="preserve"><value>History on this phone, without Steam.</value></data>
   <data name="Home_AfterGame" xml:space="preserve"><value>After closing a game</value></data>

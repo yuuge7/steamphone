@@ -75,6 +75,12 @@
             </Grid>
             <BoxView Style="{StaticResource Divider}" Margin="46,0,16,0" />
             <Grid Padding="10,2,16,12" RowDefinitions="48,Auto">
+              <Grid.Triggers><DataTrigger TargetType="Grid" Binding="{Binding SelectedVisibility}" Value="{x:Static core:VisibilityMode.OnlinePrivate}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#EBF4F8, Dark=#213747}" /></DataTrigger></Grid.Triggers>
+              <RadioButton Content="{l:T Visibility_OnlinePrivate}" Value="{x:Static core:VisibilityMode.OnlinePrivate}" />
+              <Label Grid.Row="1" Text="{l:T Home_OnlinePrivateText}" Style="{StaticResource Caption}" Margin="36,-2,0,0" />
+            </Grid>
+            <BoxView Style="{StaticResource Divider}" Margin="46,0,16,0" />
+            <Grid Padding="10,2,16,12" RowDefinitions="48,Auto">
               <Grid.Triggers><DataTrigger TargetType="Grid" Binding="{Binding SelectedVisibility}" Value="{x:Static core:VisibilityMode.OnlineOnly}"><Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#EBF4F8, Dark=#213747}" /></DataTrigger></Grid.Triggers>
               <RadioButton Content="{l:T Visibility_OnlineOnly}" Value="{x:Static core:VisibilityMode.OnlineOnly}" />
               <Label Grid.Row="1" Text="{l:T Home_OnlineOnlyText}" Style="{StaticResource Caption}" Margin="36,-2,0,0" />

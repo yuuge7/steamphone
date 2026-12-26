@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Steamphone.Core;
+using Steamphone.Core.Localization;
 using Steamphone.Services;
 
 namespace Steamphone.ViewModels;
@@ -64,9 +65,12 @@ public partial class DashboardViewModel : BaseViewModel
                 VisibilityMode.Invisible => Text[game is null ? "Preview_InvisibleNoGame"
                     : PlayingSessionPending ? "Preview_InvisibleChecking"
                     : PlayingBlocked ? "Preview_InvisibleWaiting" : "Preview_InvisibleSent"],
-                _ when snapshot.CurrentHidden => Text.Format("Preview_GameHidden", status),
+                _ when snapshot.CurrentHidden => Text.Format("Preview_GameHidden",
+                    SelectedVisibility == VisibilityMode.OnlinePrivate ? Text.Status(BaseStatus.Online) : status),
                 _ when PlayingSessionPending => Text["Preview_Checking"],
                 _ when PlayingBlocked => Text["Preview_Blocked"],
+                VisibilityMode.OnlinePrivate => game is null ? Text.Format("Preview_NoGame", Text.Status(BaseStatus.Online))
+                    : Text[AppText.PrivateGameKey(steam.State)],
                 _ => game is null ? Text.Format("Preview_NoGame", status) : Text.Format("Preview_Playing", title ?? game)
             };
         }
